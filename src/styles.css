@@ -3095,6 +3095,13 @@ h1 {
    ========================================================================== */
 
 .launch-overlay {
+  --text: #f6f7fb;
+  --muted: #a9b2c3;
+  --muted-strong: #e2e8f0;
+  --aqua: #59ead2;
+  --amber: #ffd36b;
+  --blue: #8ab4ff;
+  --rose: #ff7897;
   position: fixed;
   top: 0;
   left: 0;
@@ -3292,7 +3299,28 @@ h1 {
   }
 }
 
-/* 4. Photorealistic Exploration Cruiser Spaceship (Active Cruising Trajectory) */
+/* 4. Photorealistic Medium Moon (Lower-Left Orbit Above Earth) */
+.cosmos-planet-moon {
+  bottom: 13%;
+  left: 11%;
+  width: 146px;
+  animation: moonFloat 8s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 22px rgba(226, 232, 240, 0.45));
+}
+
+@keyframes moonFloat {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(-2deg);
+  }
+  50% {
+    transform: translate3d(6px, -8px, 0) rotate(1deg);
+  }
+  100% {
+    transform: translate3d(-4px, -14px, 0) rotate(3deg);
+  }
+}
+
+/* 5. Photorealistic Exploration Cruiser Spaceship (Active Cruising Trajectory) */
 .cosmos-spaceship {
   top: 28%;
   right: 9%;
@@ -3330,6 +3358,11 @@ h1 {
     right: 5%;
     top: 8%;
   }
+  .cosmos-planet-moon {
+    width: 114px;
+    left: 6%;
+    bottom: 12%;
+  }
   .cosmos-spaceship {
     width: 110px;
     right: 6%;
@@ -3355,6 +3388,12 @@ h1 {
     right: 4%;
     top: 7%;
     opacity: 0.92;
+  }
+  .cosmos-planet-moon {
+    width: 78px;
+    left: 4%;
+    bottom: 11%;
+    opacity: 0.94;
   }
   .cosmos-spaceship {
     display: none;
@@ -4296,7 +4335,7 @@ body.rumble-extreme,
     radial-gradient(circle at 8% 72%, rgba(225, 29, 72, 0.08), transparent 40%);
 }
 
-[data-theme="light"] h1 {
+[data-theme="light"] h1:not(.gate-title) {
   background: linear-gradient(110deg, #0b1324 0%, #1e3a8a 30%, #4338ca 58%, #be123c 86%, #b45309 100%);
   -webkit-background-clip: text;
   background-clip: text;

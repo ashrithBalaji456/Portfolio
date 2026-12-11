@@ -234,9 +234,24 @@ export class LaunchIntroController {
     const fromLeft = Math.random() > 0.45;
 
     let startX, startY, angle, curveDir;
+    const moon = this.getMoonBounds();
+    const targetRoll = Math.random();
 
-    // In mobile / desktop mode on mobile (or ~80% of comets on PC), comets dive directly into Earth!
-    if (isPortrait || Math.random() < 0.8) {
+    if (moon && targetRoll < 0.42) {
+      // Aim directly at the Moon's circular surface so asteroids & comets strike the Moon!
+      startX = fromLeft
+        ? Math.random() * (this.canvas.width * 0.25) - 60
+        : this.canvas.width * (0.45 + Math.random() * 0.45) + 60;
+      startY = Math.random() * (this.canvas.height * 0.16) - 60;
+
+      // Strike the upper/front sunlit limb of the Moon
+      const hitAngle = -Math.PI * (0.15 + Math.random() * 0.7);
+      const targetX = moon.cx + Math.cos(hitAngle) * (moon.r * 0.88);
+      const targetY = moon.cy + Math.sin(hitAngle) * (moon.r * 0.88);
+
+      angle = Math.atan2(targetY - startY, targetX - startX);
+      curveDir = fromLeft ? -1 : 1;
+    } else if (isPortrait || targetRoll < 0.88) {
       startX = fromLeft
         ? Math.random() * (this.canvas.width * 0.35) - 60
         : this.canvas.width * (0.65 + Math.random() * 0.35) + 60;
@@ -315,12 +330,25 @@ export class LaunchIntroController {
     return h - 35 + curveDrop;
   }
 
-  // Realistic Small-to-Medium Fire Blast on Earth's Surface
-  spawnCometBlast(impactX, impactY, theme, impactAngle) {
+  // Real-time circular collision bounds for the lower-left Moon
+  getMoonBounds() {
+    const moonEl = document.querySelector("#cosmos-planet-moon");
+    if (!moonEl) return null;
+    const rect = moonEl.getBoundingClientRect();
+    if (!rect || rect.width <= 0 || rect.height <= 0) return null;
+    return {
+      cx: rect.left + rect.width / 2,
+      cy: rect.top + rect.height / 2,
+      r: rect.width * 0.48,
+    };
+  }
+
+  // Realistic Small-to-Medium Fire Blast on Earth or Moon Surface
+  spawnCometBlast(impactX, impactY, theme, impactAngle, normalAngle = -Math.PI * 0.5) {
     // 1. Play punchy impact sound
     this.playCometImpactBoom();
 
-    // 3. Fiery Surface Shockwave Ring (Skimming flatly along Earth's curvature)
+    // 3. Fiery Surface Shockwave Ring (Skimming flatly along Earth/Moon surface curvature)
     const shockwaves = [
       {
         r: 4,
@@ -342,24 +370,26 @@ export class LaunchIntroController {
       },
     ];
 
-    // 4. Burning Fire Embers & Sparks (Bursting upward like volcanic sparks)
+    // 4. Burning Fire Embers & Sparks (Bursting outward like volcanic sparks)
     const fireEmbers = [];
     const emberCount = 18 + Math.floor(Math.random() * 6);
     const fireColors = ["#ffffff", "#fff066", "#ffa726", "#ff5722", "#ef4444"];
+    const nx = Math.cos(normalAngle);
+    const ny = Math.sin(normalAngle);
 
     for (let i = 0; i < emberCount; i++) {
-      // Fan upward into the atmosphere from Earth's crust
-      const fanAngle = -Math.PI * 0.5 + (Math.random() - 0.5) * (Math.PI * 0.72);
+      // Fan outward into space perpendicular to the impacted planetary surface
+      const fanAngle = normalAngle + (Math.random() - 0.5) * (Math.PI * 0.72);
       const speed = Math.random() * 4.8 + 2.2;
       const pColor = fireColors[Math.floor(Math.random() * fireColors.length)];
 
       fireEmbers.push({
         x: impactX + (Math.random() - 0.5) * 8,
-        y: impactY - Math.random() * 3,
-        vx: Math.cos(fanAngle) * speed,
-        vy: Math.sin(fanAngle) * speed - Math.random() * 1.4,
+        y: impactY + (Math.random() - 0.5) * 6,
+        vx: Math.cos(fanAngle) * speed + nx * (Math.random() * 1.4),
+        vy: Math.sin(fanAngle) * speed + ny * (Math.random() * 1.4),
         drag: 0.938,
-        gravity: 0.11,
+        gravity: 0.08,
         size: Math.random() * 1.8 + 1.2,
         alpha: 1.0,
         decay: Math.random() * 0.026 + 0.022,
@@ -372,6 +402,7 @@ export class LaunchIntroController {
     this.cometBlasts.push({
       x: impactX,
       y: impactY,
+      normalAngle,
       progress: 0,
       maxRadius: Math.random() * 8 + 36, // Small to medium: 36px - 44px
       fireEmbers,
@@ -433,10 +464,14 @@ export class LaunchIntroController {
       // Smooth quarter-sine wave expansion
       const currentRadius = blast.maxRadius * Math.sin(blast.progress * Math.PI * 0.5);
       const alpha = Math.max(0, blast.life);
+      const normalAngle = typeof blast.normalAngle === "number" ? blast.normalAngle : -Math.PI * 0.5;
+      const surfaceRotation = normalAngle + Math.PI * 0.5;
+      const nx = Math.cos(normalAngle);
+      const ny = Math.sin(normalAngle);
 
       bCtx.save();
 
-      // A. Surface Scorching & Ambient Ground Glow (Lighting up Earth's terrain/clouds)
+      // A. Surface Scorching & Ambient Ground Glow (Lighting up Earth/Moon terrain)
       const groundGlowR = currentRadius * 1.5;
       const groundGrad = bCtx.createRadialGradient(blast.x, blast.y, 0, blast.x, blast.y, groundGlowR);
       groundGrad.addColorStop(0, `rgba(255, 180, 60, ${alpha * 0.75})`);
@@ -445,18 +480,19 @@ export class LaunchIntroController {
 
       bCtx.fillStyle = groundGrad;
       bCtx.beginPath();
-      // Elliptical ground glow hugging the curved Earth horizon
-      bCtx.ellipse(blast.x, blast.y, groundGlowR * 1.45, groundGlowR * 0.5, 0, 0, Math.PI * 2);
+      // Elliptical ground glow hugging the curved Earth or Moon surface
+      bCtx.ellipse(blast.x, blast.y, groundGlowR * 1.45, groundGlowR * 0.5, surfaceRotation, 0, Math.PI * 2);
       bCtx.fill();
 
-      // B. Expanding Fireball Dome (Rising upward from Earth's crust)
-      const domeOffsetY = -currentRadius * 0.35;
+      // B. Expanding Fireball Dome (Rising outward from Earth or Moon crust)
+      const domeX = blast.x + nx * currentRadius * 0.35;
+      const domeY = blast.y + ny * currentRadius * 0.35;
       const fireGrad = bCtx.createRadialGradient(
-        blast.x,
-        blast.y + domeOffsetY,
+        domeX,
+        domeY,
         0,
-        blast.x,
-        blast.y + domeOffsetY,
+        domeX,
+        domeY,
         currentRadius
       );
       // Incandescent core -> bright golden fire -> blazing flame red -> dissipate
@@ -468,10 +504,10 @@ export class LaunchIntroController {
 
       bCtx.fillStyle = fireGrad;
       bCtx.beginPath();
-      bCtx.ellipse(blast.x, blast.y + domeOffsetY, currentRadius * 1.15, currentRadius * 0.9, 0, 0, Math.PI * 2);
+      bCtx.ellipse(domeX, domeY, currentRadius * 1.15, currentRadius * 0.9, surfaceRotation, 0, Math.PI * 2);
       bCtx.fill();
 
-      // C. Surface Fiery Shockwave Ring (Flat elliptical expansion along Earth surface)
+      // C. Surface Fiery Shockwave Ring (Flat elliptical expansion along Earth or Moon surface)
       blast.shockwaves.forEach((sw) => {
         if (sw.alpha > 0.01) {
           sw.r += sw.speed;
@@ -484,7 +520,7 @@ export class LaunchIntroController {
           bCtx.lineWidth = sw.width * Math.max(0.3, sw.alpha);
           bCtx.beginPath();
           // Hugs surface curvature flatly
-          bCtx.ellipse(blast.x, blast.y, sw.r * 1.4, sw.r * 0.42, 0, 0, Math.PI * 2);
+          bCtx.ellipse(blast.x, blast.y, sw.r * 1.4, sw.r * 0.42, surfaceRotation, 0, Math.PI * 2);
           bCtx.stroke();
           bCtx.restore();
         }
@@ -1183,13 +1219,14 @@ export class LaunchIntroController {
 
     // Regular Interval Tail Stars & Majestic Comets Scheduler
     const now = Date.now();
+    const moonBounds = this.getMoonBounds();
     if (now >= this.nextTailStarTime && this.tailStars.length < 3) {
       this.spawnTailStar();
-      this.nextTailStarTime = now + Math.random() * 1200 + 3200; // Regular interval every ~3.2-4.4s
+      this.nextTailStarTime = now + Math.random() * 1200 + 2400; // Regular interval every ~2.4-3.6s
     }
     if (now >= this.nextCometTime && this.comets.length < 2) {
       this.spawnComet();
-      this.nextCometTime = now + Math.random() * 3000 + 8000; // Regular interval every ~8-11s
+      this.nextCometTime = now + Math.random() * 2500 + 4800; // Regular interval every ~4.8-7.3s
     }
 
     // A. Render Tail Stars (Swift meteors with clean glowing trailing streaks)
@@ -1199,9 +1236,29 @@ export class LaunchIntroController {
       ts.y += Math.sin(ts.angle) * ts.speed;
       ts.life -= ts.decay;
 
-      // Disappear cleanly once it enters Earth atmosphere or reaches bottom
-      const pastBottom = ts.y >= this.canvas.height - 40;
-      if (ts.life <= 0 || pastBottom || ts.x < -120 || ts.x > this.canvas.width + 120) {
+      // Check collision with the Moon's surface
+      if (moonBounds) {
+        const dxM = ts.x - moonBounds.cx;
+        const dyM = ts.y - moonBounds.cy;
+        if (dxM * dxM + dyM * dyM <= (moonBounds.r + 3) * (moonBounds.r + 3)) {
+          const moonNormal = Math.atan2(dyM, dxM);
+          const impactX = moonBounds.cx + Math.cos(moonNormal) * moonBounds.r;
+          const impactY = moonBounds.cy + Math.sin(moonNormal) * moonBounds.r;
+          this.spawnCometBlast(impactX, impactY, { innerComa: ts.theme.glow }, ts.angle, moonNormal);
+          this.tailStars.splice(i, 1);
+          continue;
+        }
+      }
+
+      // Check collision with Earth horizon at the bottom
+      const earthY = this.getEarthSurfaceY(ts.x);
+      if (ts.y >= earthY) {
+        this.spawnCometBlast(ts.x, earthY, { innerComa: ts.theme.glow }, ts.angle, -Math.PI * 0.5);
+        this.tailStars.splice(i, 1);
+        continue;
+      }
+
+      if (ts.life <= 0 || ts.x < -120 || ts.x > this.canvas.width + 120) {
         this.tailStars.splice(i, 1);
         continue;
       }
@@ -1264,16 +1321,37 @@ export class LaunchIntroController {
       const surfaceY = this.getEarthSurfaceY(c.x);
       const isTouchingEarth = c.y >= surfaceY;
 
-      if (isTouchingEarth && !c.hasBlasted) {
+      let isTouchingMoon = false;
+      let moonNormal = -Math.PI * 0.5;
+      let moonImpactX = c.x;
+      let moonImpactY = c.y;
+      if (moonBounds && !c.hasBlasted) {
+        const dxM = c.x - moonBounds.cx;
+        const dyM = c.y - moonBounds.cy;
+        if (dxM * dxM + dyM * dyM <= (moonBounds.r + 4) * (moonBounds.r + 4)) {
+          isTouchingMoon = true;
+          moonNormal = Math.atan2(dyM, dxM);
+          moonImpactX = moonBounds.cx + Math.cos(moonNormal) * moonBounds.r;
+          moonImpactY = moonBounds.cy + Math.sin(moonNormal) * moonBounds.r;
+        }
+      }
+
+      if (isTouchingMoon && !c.hasBlasted) {
+        c.hasBlasted = true;
+        c.reachedEarth = true;
+        // Impact occurs directly on the Moon's surface!
+        this.spawnCometBlast(moonImpactX, moonImpactY, c.theme, c.angle, moonNormal);
+        c.alpha = 0;
+      } else if (isTouchingEarth && !c.hasBlasted) {
         c.hasBlasted = true;
         c.reachedEarth = true;
         // Impact occurs directly on Earth's surface!
-        this.spawnCometBlast(c.x, surfaceY, c.theme, c.angle);
+        this.spawnCometBlast(c.x, surfaceY, c.theme, c.angle, -Math.PI * 0.5);
         c.alpha = 0; // Seamless transition: nucleus detonates directly into the surface fire blast!
       }
 
       const isPastBoundary = c.x < -margin || c.x > this.canvas.width + margin || c.y > this.canvas.height + 40 || (c.reachedEarth && c.alpha <= 0);
-      if (isPastBoundary && !isTouchingEarth) {
+      if (isPastBoundary && !isTouchingEarth && !isTouchingMoon) {
         c.alpha -= 0.015;
       }
 
