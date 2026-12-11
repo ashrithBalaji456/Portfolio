@@ -131,6 +131,7 @@ const contactInfo = [
 
 const filters = ["All", "Backend", "Microservices", "Mobile", "AI", "Data", "Docker"];
 const assistantPrompts = [
+  "Tell me about the App Store",
   "Tell me about the railway tracker",
   "Tell me about LedgerFlow",
   "Tell me about the tour expense tracker",
@@ -349,6 +350,13 @@ function renderFreelance() {
         ? `<span class="freelance-status-active">⚡ ${project.statusBadge}</span>`
         : "";
 
+      const hasDetailsPage = projects.some((p) => p.id === project.id);
+      const detailsLink = hasDetailsPage
+        ? `<a class="button button-primary project-details-btn magnetic" href="./project.html?id=${project.id}" target="_blank" rel="noopener noreferrer" title="Open project architecture in new page">
+             <span class="btn-icon">📖</span> Details ↗
+           </a>`
+        : "";
+
       return `
         <article class="project-card freelance-card reveal-item" data-project-id="${project.id}" style="--delay:${index * 60}ms" tabindex="0">
           <div class="project-meta">
@@ -367,6 +375,7 @@ function renderFreelance() {
           <div class="project-links">
             ${githubLink}
             ${liveLink}
+            ${detailsLink}
           </div>
         </article>
       `;
@@ -1178,12 +1187,16 @@ function setupAssistant() {
       return "Core stack: Java, Spring Boot, Spring Cloud, REST APIs, MySQL, PostgreSQL, MongoDB, Redis, Docker, Git, Swagger, Postman, and Selenium.\nThe strongest positioning is backend engineering with Java and Spring Boot.";
     }
 
+    if (/(app store|appstore|marketplace|distribution|ashrith_store)/.test(text)) {
+      return "Ashrith Labs — Personal App Store (Ashrith_Store) is a full-stack software distribution platform live at https://app-store-frontend-sigma.vercel.app/.\nBackend: Java 21 & Spring Boot 3.4 modular monolith (10 modules, 13 Flyway PostgreSQL tables on Neon, JJWT + rotating refresh token family revocation, HMAC-SHA256 GitHub & Vercel/Render webhooks, SSRF-safe 5-hop download proxy, and SemVer rollback).\nFrontend: React 19, TypeScript, Tailwind CSS 4, and TanStack React Query.";
+    }
+
     if (projectMatch) {
       return `${projectMatch.title} (${projectMatch.period})\n${projectMatch.description}\nKey points: ${projectMatch.highlights.slice(0, 3).join("; ")}.\nTech: ${projectMatch.tech.join(", ")}.`;
     }
 
     if (/(project|portfolio|work)/.test(text)) {
-      return "Highlighted engineering projects include Indian Railway Live Tracker & RailAI Assistant, Smart Sleep Timer Android Engine, LedgerFlow Multi-Tenant Loan & Debt Management System, Tour Expense Tracker Platform, Nexus Subscription Center, Referral Hub Automated Job Outreach, Tasker AHT Productivity Tracking System, Hospital Management System, Service Manager, Fitness Tracker Microservices, Quiz Microservices, and MoodFlix recommendation backend.\nAsk me about a specific one like railway, sleep timer, ledgerflow, tour, expense tracker, nexus, referral hub, tasker, hospital, service manager, fitness, quiz, or startup.";
+      return "Highlighted engineering projects include Ashrith Labs Personal App Store, Indian Railway Live Tracker & RailAI Assistant, Smart Sleep Timer Android Engine, LedgerFlow Multi-Tenant Loan & Debt Management System, Tour Expense Tracker Platform, Nexus Subscription Center, Referral Hub Automated Job Outreach, Tasker AHT Productivity Tracking System, Hospital Management System, Service Manager, Fitness Tracker Microservices, Quiz Microservices, and MoodFlix recommendation backend.\nAsk me about a specific one like app store, railway, sleep timer, ledgerflow, tour, expense tracker, nexus, referral hub, tasker, hospital, service manager, fitness, quiz, or startup.";
     }
 
     if (/(experience|intern|ethara|llm)/.test(text)) {

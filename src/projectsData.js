@@ -1,5 +1,53 @@
 export const projects = [
   {
+    id: "ashrith-app-store",
+    title: "Ashrith Labs — Personal App Store & Release Platform",
+    tagline: "Full-Stack Software Distribution Hub with GitHub Webhooks, Deployment Sync & Multi-Platform Versioning",
+    period: "Dec 2026",
+    category: "Full-Stack & DevOps",
+    tags: ["Backend", "Data", "Docker"],
+    description: "Production full-stack personal app marketplace (Java 21 + Spring Boot 3.4 modular monolith on Render with Neon PostgreSQL + Flyway, paired with a React 19 + TypeScript + Tailwind CSS 4 storefront on Vercel) for distributing Android APKs, desktop installers, and live web deployments.",
+    problemSolved: {
+      challenge: "Distributing Android APKs, desktop installers, and live web apps across scattered repositories makes version tracking, update detection, and deployment visibility error-prone and manual.",
+      solution: "Architected a 10-module Spring Boot 3.4 modular monolith with Flyway-managed 13-table PostgreSQL schemas, HMAC-SHA256 webhook verification for GitHub Releases and Vercel/Render/Netlify deployments, SSRF-protected 5-hop asset streaming proxy, and a liquid-glass React 19 storefront + Admin Console.",
+      outcome: "Automated end-to-end release ingestion, SemVer rollback, privacy-safe download analytics, and unified Update Center version checks across mobile, desktop, and production web applications."
+    },
+    systemSpecs: {
+      architecture: "10-Module Modular Monolith (Render Backend + Vercel React 19 Storefront)",
+      persistence: "Neon PostgreSQL with 13 Flyway-Migrated Tables, JPA Specifications & Audit Trail",
+      security: "JJWT Access Tokens + SHA-256 Rotating Refresh Token Family Reuse Revocation, SSRF Validation & Rate Limiting",
+      features: "X-Hub-Signature-256 GitHub & Vercel/Render Webhooks, 5-Hop Asset Proxy Stream, SemVer Rollback, Update Center"
+    },
+    highlights: [
+      "10-Module Java 21 / Spring Boot 3.4 Architecture: Organized clean domain boundaries across auth, application, version, asset, github, deployment, update, download, webhook, and common modules backed by 13 Flyway-migrated Neon PostgreSQL tables",
+      "Automated GitHub & Deployment Webhooks: Verified raw request bodies via HMAC-SHA256 (X-Hub-Signature-256 for GitHub Releases/Pushes plus Vercel, Render, Netlify, and Custom deployment parsers) with immutable published-version guards",
+      "Token Family Reuse Revocation & SSRF Protection: Implemented BCrypt auth, short-lived JJWT access tokens, SHA-256 rotating refresh tokens revoking compromised token families, sliding-window RateLimitFilter, and DNS-resolving SSRF URL checks",
+      "5-Hop Safe Streaming & Update Detection: Built AssetProxyStreamService (32 KiB buffered manual redirect checks) plus SemVer comparison endpoints pairing client installedVersion telemetry with live deployment status",
+      "Liquid-Glass React 19 Storefront & Admin Console: Engineered a constellation-canvas marketplace using TypeScript, Tailwind CSS v4, TanStack React Query, Featured Spotlight carousel, Library, Update Center, and grouped Swagger/OpenAPI docs"
+    ],
+    tech: [
+      "Java 21",
+      "Spring Boot 3.4",
+      "React 19",
+      "TypeScript",
+      "Tailwind CSS 4",
+      "TanStack Query",
+      "PostgreSQL (Neon)",
+      "Flyway",
+      "Spring Security 6",
+      "JJWT",
+      "GitHub Webhooks",
+      "Vercel Webhooks",
+      "Docker",
+      "Swagger / OpenAPI",
+      "Testcontainers"
+    ],
+    image: "./assets/project-app-store.webp",
+    devImage: "./assets/project-app-store-dev.webp",
+    github: "https://github.com/ashrithBalaji456/App_Store_Backend",
+    live: "https://app-store-frontend-sigma.vercel.app/",
+  },
+  {
     id: "railway-live-tracker",
     title: "Indian Railway Live Tracker & RailAI Assistant",
     tagline: "Cross-Platform Real-Time Railway Telemetry, Android App & Gemini AI Assistant",

@@ -3911,7 +3911,34 @@ h1 {
   transform: translateY(54%) scale(0.98);
 }
 
-/* Nav Launch Replay Button */
+/* Nav App Store & Launch Replay Buttons */
+.nav-links a.nav-store-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 1px solid rgba(89, 234, 210, 0.42);
+  border-radius: 999px;
+  background: rgba(89, 234, 210, 0.1);
+  color: var(--aqua);
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.nav-links a.nav-store-btn::after {
+  display: none;
+}
+
+.nav-links a.nav-store-btn:hover {
+  border-color: var(--aqua);
+  background: rgba(89, 234, 210, 0.22);
+  color: var(--text);
+  transform: translateY(-1px);
+  box-shadow: 0 0 14px rgba(89, 234, 210, 0.36);
+}
+
 .nav-launch-btn {
   display: inline-flex;
   align-items: center;
@@ -3923,6 +3950,7 @@ h1 {
   color: var(--amber);
   font-size: 0.82rem;
   font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -4174,6 +4202,19 @@ body.rumble-extreme,
 
 [data-theme="light"] .nav-links a::after {
   background: linear-gradient(90deg, transparent, var(--blue), transparent);
+}
+
+[data-theme="light"] .nav-links a.nav-store-btn {
+  border-color: rgba(2, 132, 199, 0.35);
+  background: rgba(2, 132, 199, 0.1);
+  color: #0369a1;
+}
+
+[data-theme="light"] .nav-links a.nav-store-btn:hover {
+  border-color: #0284c7;
+  background: rgba(2, 132, 199, 0.18);
+  color: #0b1324;
+  box-shadow: 0 0 16px rgba(2, 132, 199, 0.28);
 }
 
 [data-theme="light"] .nav-launch-btn {

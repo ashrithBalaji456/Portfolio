@@ -1,5 +1,36 @@
 export const freelanceProjects = [
   {
+    id: "ashrith-app-store",
+    title: "Ashrith_Store — App Distribution & Release Platform",
+    client: "Ashrith Labs (Live Platform)",
+    period: "Dec 2026",
+    statusBadge: "Live Storefront & Backend",
+    category: "Platform & Services",
+    tags: ["App Store", "Java 21", "Spring Boot 3.4", "React 19", "Webhooks", "Vercel"],
+    description: "Full-stack personal application marketplace & release automation service built with Java 21, Spring Boot 3.4, Neon PostgreSQL, and React 19 — distributing Android APKs, desktop installers, and live web apps with automated GitHub & deployment webhooks.",
+    problemSolved: {
+      challenge: "Distributing mobile APKs, desktop binaries, and live web deployments across multiple repositories without a centralized storefront, automated release sync, or update detection.",
+      solution: "Built an end-to-end software distribution platform combining HMAC-SHA256 GitHub/Vercel/Render webhook ingestion, SSRF-safe asset download streaming, SemVer version rollback, and a liquid-glass React 19 marketplace.",
+      outcome: "Live production storefront at app-store-frontend-sigma.vercel.app powering automated release publishing, platform-aware downloads, and real-time Update Center tracking."
+    },
+    highlights: [
+      "Distributes Android (APK/AAB), Windows/Desktop installers, and Vercel/Render web apps with privacy-safe download analytics",
+      "Automated GitHub Releases + Vercel/Render/Netlify webhook sync via HMAC-SHA256 verification and Flyway PostgreSQL migrations",
+      "Liquid-glass React 19 storefront with Featured Spotlight, Search/Categories, Library, Update Center & JWT Admin Console"
+    ],
+    tech: ["Java 21", "Spring Boot 3.4", "React 19", "TypeScript", "PostgreSQL", "Flyway", "GitHub Webhooks", "Vercel"],
+    images: [
+      "./assets/project-app-store.webp",
+      "./assets/project-app-store-dev.webp"
+    ],
+    imageLabels: [
+      "App Storefront UI",
+      "💡 Problem Solved"
+    ],
+    github: "https://github.com/ashrithBalaji456/App_Store_Backend",
+    live: "https://app-store-frontend-sigma.vercel.app/"
+  },
+  {
     id: "3d-knowledge-library",
     title: "3D Interactive Digital Knowledge Library",
     client: "Ashrith Balaji (Continuous Integration)",
