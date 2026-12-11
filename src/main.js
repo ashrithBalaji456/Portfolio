@@ -907,21 +907,33 @@ function setupProjectFilters() {
 function setupNav() {
   const topbar = document.querySelector(".topbar");
   const toggle = document.querySelector(".nav-toggle");
-  const links = document.querySelectorAll(".nav-links a");
-  const sections = [...links]
-    .map((link) => document.querySelector(link.getAttribute("href")))
+  const allNavLinks = [...document.querySelectorAll(".nav-links a")];
+  const sectionLinks = allNavLinks.filter((link) => {
+    const href = link.getAttribute("href");
+    return href && href.startsWith("#") && href.length > 1;
+  });
+  const sections = sectionLinks
+    .map((link) => {
+      try {
+        return document.querySelector(link.getAttribute("href"));
+      } catch (e) {
+        return null;
+      }
+    })
     .filter(Boolean);
 
-  toggle.addEventListener("click", () => {
-    const open = !topbar.classList.contains("nav-open");
-    topbar.classList.toggle("nav-open", open);
-    toggle.setAttribute("aria-expanded", String(open));
-  });
+  if (toggle && topbar) {
+    toggle.addEventListener("click", () => {
+      const open = !topbar.classList.contains("nav-open");
+      topbar.classList.toggle("nav-open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+    });
+  }
 
-  links.forEach((link) => {
+  allNavLinks.forEach((link) => {
     link.addEventListener("click", () => {
-      topbar.classList.remove("nav-open");
-      toggle.setAttribute("aria-expanded", "false");
+      if (topbar) topbar.classList.remove("nav-open");
+      if (toggle) toggle.setAttribute("aria-expanded", "false");
     });
   });
 
@@ -930,7 +942,7 @@ function setupNav() {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         const activeLink = document.querySelector(`.nav-links a[href="#${entry.target.id}"]`);
-        links.forEach((link) => link.classList.toggle("active", link === activeLink));
+        sectionLinks.forEach((link) => link.classList.toggle("active", link === activeLink));
       });
     },
     { rootMargin: "-35% 0px -58% 0px", threshold: 0.01 }
@@ -2206,8 +2218,70 @@ function boot() {
   setupTalkingPortrait();
   setupProjectAudio();
   initLaunchIntro();
+  setupFullscreenToggle();
   setupSmoothAnchorScroll();
   setupButtonRipples();
+}
+
+function setupFullscreenToggle() {
+  const buttons = [
+    document.querySelector("#launch-fullscreen-toggle"),
+    document.querySelector("#portfolio-fullscreen-toggle"),
+  ].filter(Boolean);
+
+  if (!buttons.length) return;
+
+  const isFullscreen = () =>
+    Boolean(
+      document.fullscreenElement ||
+      document.webkitFullscreenElement ||
+      document.mozFullScreenElement ||
+      document.msFullscreenElement
+    );
+
+  const syncButtons = () => {
+    const active = isFullscreen();
+    buttons.forEach((btn) => {
+      btn.classList.toggle("is-fullscreen", active);
+      btn.setAttribute("aria-pressed", String(active));
+      const label = btn.querySelector(".fullscreen-label");
+      const icon = btn.querySelector(".fullscreen-icon");
+      if (label) {
+        label.textContent = active ? "Exit Full Screen" : "Full Screen";
+      }
+      if (icon) {
+        icon.textContent = active ? "✕" : "⛶";
+      }
+      btn.title = active ? "Exit Full Screen" : "Enter Full Screen";
+    });
+  };
+
+  const toggleFullscreen = async (e) => {
+    e.stopPropagation();
+    try {
+      if (isFullscreen()) {
+        if (document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      } else {
+        const el = document.documentElement;
+        if (el.requestFullscreen) {
+          await el.requestFullscreen();
+        } else if (el.webkitRequestFullscreen) {
+          el.webkitRequestFullscreen();
+        }
+      }
+    } catch (err) {
+      console.warn("Fullscreen request failed:", err);
+    }
+  };
+
+  buttons.forEach((btn) => btn.addEventListener("click", toggleFullscreen));
+  document.addEventListener("fullscreenchange", syncButtons);
+  document.addEventListener("webkitfullscreenchange", syncButtons);
+  syncButtons();
 }
 
 function setupSmoothAnchorScroll() {

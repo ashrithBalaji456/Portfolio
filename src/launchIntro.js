@@ -24,8 +24,8 @@ export class LaunchIntroController {
     this.stars = [];
     this.tailStars = [];
     this.comets = [];
-    this.nextTailStarTime = Date.now() + 800; // First tail star spawns in 0.8s
-    this.nextCometTime = Date.now() + 1800; // First grand comet sweeps across in 1.8s
+    this.nextTailStarTime = Date.now() + 350; // First tail star spawns right away
+    this.nextCometTime = Date.now() + 900; // First grand comet sweeps across within 0.9s
     this.timers = [];
     this.animFrameId = null;
     this.audioCtx = null;
@@ -58,6 +58,7 @@ export class LaunchIntroController {
 
     this.resizeCanvas();
     window.addEventListener("resize", () => this.resizeCanvas());
+    document.addEventListener("fullscreenchange", () => this.resizeCanvas());
 
     this.bindEvents();
 
@@ -80,7 +81,7 @@ export class LaunchIntroController {
         this.overlay.classList.add("launch-hidden");
         this.overlay.style.display = "none";
       }
-      document.body.style.overflow = "";
+      this.setScrollLock(false);
 
       if (hasHashTarget) {
         setTimeout(() => {
@@ -111,35 +112,53 @@ export class LaunchIntroController {
       this.overlay.classList.add("launch-active");
     }
 
-    document.body.style.overflow = "hidden";
+    this.setScrollLock(true);
+    this.initStars();
+    this.spawnTailStar();
     this.startParticleLoop();
   }
 
-  resizeCanvas() {
-    if (this.canvas) {
-      this.canvas.width = window.innerWidth;
-      this.canvas.height = window.innerHeight;
-    }
-    if (this.bubbleCanvas) {
-      this.bubbleCanvas.width = window.innerWidth;
-      this.bubbleCanvas.height = window.innerHeight;
+  setScrollLock(locked) {
+    if (locked) {
+      document.documentElement.classList.add("launch-locked");
+      document.documentElement.style.overflow = "hidden";
+      document.body.style.overflow = "hidden";
+    } else {
+      document.documentElement.classList.remove("launch-locked");
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
     }
   }
 
-  initStars() {
-    this.stars = [];
-    this.tailStars = [];
-    this.comets = [];
-    this.cometBlasts = [];
-    this.nextTailStarTime = Date.now() + 800; // First tail star in 0.8s
-    this.nextCometTime = Date.now() + 1800; // First grand comet in 1.8s
+  resizeCanvas() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    let sizeChanged = false;
+
+    if (this.canvas) {
+      if (this.canvas.width !== w || this.canvas.height !== h) {
+        this.canvas.width = w;
+        this.canvas.height = h;
+        sizeChanged = true;
+      }
+    }
+    if (this.bubbleCanvas) {
+      this.bubbleCanvas.width = w;
+      this.bubbleCanvas.height = h;
+    }
+
+    if (sizeChanged && !this.isFinished) {
+      this.repopulateStarfieldOnly();
+    }
+  }
+
+  repopulateStarfieldOnly() {
     const starCount = Math.floor((window.innerWidth * window.innerHeight) / 2200);
     const starColors = ["#ffffff", "#ffffff", "#e0f2fe", "#fef08a", "#bae6fd", "#f8fafc"];
-
+    this.stars = [];
     for (let i = 0; i < starCount; i++) {
-      const isHero = Math.random() < 0.09; // 9% prominent sparkling stars
-      const isMedium = Math.random() < 0.28; // 28% medium sparkling stars
-
+      const isHero = Math.random() < 0.09;
+      const isMedium = Math.random() < 0.28;
       this.stars.push({
         x: Math.random() * window.innerWidth,
         y: Math.random() * window.innerHeight,
@@ -153,6 +172,16 @@ export class LaunchIntroController {
         speed: Math.random() * 0.5 + 0.2,
       });
     }
+  }
+
+  initStars() {
+    this.stars = [];
+    this.tailStars = [];
+    this.comets = [];
+    this.cometBlasts = [];
+    this.nextTailStarTime = Date.now() + 350;
+    this.nextCometTime = Date.now() + 900;
+    this.repopulateStarfieldOnly();
   }
 
   spawnTailStar() {
@@ -1556,7 +1585,7 @@ export class LaunchIntroController {
       this.animFrameId = null;
     }
 
-    document.body.style.overflow = "";
+    this.setScrollLock(false);
 
     if (this.overlay) {
       this.overlay.classList.add("launch-dissolve");
@@ -1616,7 +1645,9 @@ export class LaunchIntroController {
       earthEl.classList.remove("earth-liftoff-active");
     }
 
-    document.body.style.overflow = "hidden";
+    this.setScrollLock(true);
+    this.initStars();
+    this.spawnTailStar();
     this.startParticleLoop();
   }
 }

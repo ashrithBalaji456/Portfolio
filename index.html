@@ -15,6 +15,16 @@
         const prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
         const theme = savedTheme ? savedTheme : (prefersLight ? "light" : "dark");
         document.documentElement.setAttribute("data-theme", theme);
+
+        const hasHashTarget = Boolean(
+          window.location.hash &&
+          window.location.hash !== "#" &&
+          window.location.hash !== "#hero"
+        );
+        const skipParam = new URLSearchParams(window.location.search).get("skipLaunch") === "true";
+        if (!hasHashTarget && !skipParam) {
+          document.documentElement.classList.add("launch-locked");
+        }
       })();
     </script>
   </head>
@@ -25,7 +35,11 @@
       <canvas id="launch-bubble-canvas" class="launch-bubble-canvas"></canvas>
 
       <div class="launch-top-controls">
-        <button id="launch-audio-toggle" class="launch-control-btn" type="button" aria-label="Toggle Launch Audio">
+        <button id="launch-fullscreen-toggle" class="launch-control-btn launch-fullscreen-btn" type="button" aria-label="Toggle Full Screen" title="Toggle Full Screen">
+          <span class="fullscreen-icon" aria-hidden="true">⛶</span>
+          <span class="fullscreen-label">Full Screen</span>
+        </button>
+        <button id="launch-audio-toggle" class="launch-control-btn" type="button" aria-label="Toggle Launch Audio" title="Toggle Launch Audio">
           <span class="audio-icon">🔊</span>
         </button>
         <button id="launch-skip-btn" class="launch-control-btn launch-skip-btn" type="button" aria-label="Skip Launch Intro">
@@ -176,6 +190,10 @@
             </span>
           </span>
           <span class="theme-toggle-tooltip" aria-hidden="true">Toggle Theme</span>
+        </button>
+
+        <button id="portfolio-fullscreen-toggle" class="fullscreen-toggle-btn magnetic" type="button" aria-label="Toggle Full Screen" title="Toggle Full Screen">
+          <span class="fullscreen-icon" aria-hidden="true">⛶</span>
         </button>
 
         <button class="nav-toggle magnetic" type="button" aria-expanded="false" aria-controls="primary-navigation">
