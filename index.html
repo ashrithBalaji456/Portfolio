@@ -119,29 +119,119 @@
 
       <div id="launch-rocket-container" class="launch-rocket-container rocket-prelaunch" style="display: none;">
         <div class="rocket-wrapper">
-          <!-- Realistic 3D Space Rocket with Profile Astronaut Capsule -->
-          <div class="rocket-body">
-            <div class="rocket-nose">
-              <div class="rocket-tip"></div>
-            </div>
+          <!-- Aerodynamic Curved Aerospace Vehicle with Metallic Shading & Porthole Capsule -->
+          <div class="rocket-craft">
+            <svg class="rocket-hull-svg" viewBox="0 0 220 310" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <!-- 3D Cylindrical Titanium / Aerospace Fuselage Shading -->
+                <linearGradient id="hullMetal" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#1e293b" />
+                  <stop offset="16%" stop-color="#64748b" />
+                  <stop offset="36%" stop-color="#f8fafc" />
+                  <stop offset="52%" stop-color="#cbd5e1" />
+                  <stop offset="78%" stop-color="#475569" />
+                  <stop offset="100%" stop-color="#0f172a" />
+                </linearGradient>
+
+                <!-- Sleek Ogive Nose Cone Shading -->
+                <linearGradient id="noseConeGrad" x1="15%" y1="0%" x2="90%" y2="100%">
+                  <stop offset="0%" stop-color="#f8fafc" />
+                  <stop offset="30%" stop-color="#ef4444" />
+                  <stop offset="68%" stop-color="#b91c1c" />
+                  <stop offset="100%" stop-color="#450a0a" />
+                </linearGradient>
+
+                <!-- Side Booster Cylindrical Shading -->
+                <linearGradient id="boosterGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#0f172a" />
+                  <stop offset="32%" stop-color="#cbd5e1" />
+                  <stop offset="55%" stop-color="#64748b" />
+                  <stop offset="100%" stop-color="#0f172a" />
+                </linearGradient>
+
+                <!-- Carbon Interstage & Engine Skirt -->
+                <linearGradient id="carbonDark" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#020617" />
+                  <stop offset="38%" stop-color="#334155" />
+                  <stop offset="70%" stop-color="#1e293b" />
+                  <stop offset="100%" stop-color="#020617" />
+                </linearGradient>
+
+                <!-- Swept Curved Delta Fin Shading -->
+                <linearGradient id="finLeftGrad" x1="0%" y1="20%" x2="100%" y2="80%">
+                  <stop offset="0%" stop-color="#7f1d1d" />
+                  <stop offset="60%" stop-color="#dc2626" />
+                  <stop offset="100%" stop-color="#f87171" />
+                </linearGradient>
+                <linearGradient id="finRightGrad" x1="0%" y1="20%" x2="100%" y2="80%">
+                  <stop offset="0%" stop-color="#ef4444" />
+                  <stop offset="55%" stop-color="#991b1b" />
+                  <stop offset="100%" stop-color="#450a0a" />
+                </linearGradient>
+
+                <!-- De Laval Graphite Nozzle Metal -->
+                <linearGradient id="nozzleBell" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#090d16" />
+                  <stop offset="35%" stop-color="#64748b" />
+                  <stop offset="65%" stop-color="#334155" />
+                  <stop offset="100%" stop-color="#020617" />
+                </linearGradient>
+              </defs>
+
+              <!-- Curved Swept Aerospace Delta Fins (Smooth Bezier Arcs) -->
+              <path d="M68 178 C38 196, 18 232, 16 266 C34 256, 52 248, 70 246 Z" fill="url(#finLeftGrad)" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+              <path d="M152 178 C182 196, 202 232, 204 266 C186 256, 168 248, 150 246 Z" fill="url(#finRightGrad)" stroke="rgba(255,255,255,0.18)" stroke-width="1" />
+
+              <!-- Side Solid Rocket Boosters (SRBs) with Curved Ogive Caps & Bell Nozzles -->
+              <path d="M46 184 C46 164, 58 148, 63 148 C68 148, 72 164, 72 184 L72 248 C72 254, 68 258, 63 258 L52 258 C48 258, 46 254, 46 248 Z" fill="url(#boosterGrad)" stroke="rgba(255,255,255,0.2)" stroke-width="0.9" />
+              <path d="M174 184 C174 164, 162 148, 157 148 C152 148, 148 164, 148 184 L148 248 C148 254, 152 258, 157 258 L168 258 C172 258, 174 254, 174 248 Z" fill="url(#boosterGrad)" stroke="rgba(255,255,255,0.2)" stroke-width="0.9" />
+              <!-- Booster Side Nozzles -->
+              <path d="M51 258 L67 258 L71 272 C64 275, 54 275, 47 272 Z" fill="url(#nozzleBell)" />
+              <path d="M153 258 L169 258 L173 272 C166 275, 156 275, 149 272 Z" fill="url(#nozzleBell)" />
+
+              <!-- Main Curved Fuselage + Ogive Nose Fairing -->
+              <path d="M110 8 C96 28, 68 72, 66 118 L66 236 C66 248, 76 258, 86 260 L134 260 C144 258, 154 248, 154 236 L154 118 C152 72, 124 28, 110 8 Z" fill="url(#hullMetal)" stroke="rgba(255,255,255,0.32)" stroke-width="1.2" />
+
+              <!-- Smooth Curved Thermal Nose Cap Overlay -->
+              <path d="M110 8 C100 22, 82 48, 73 76 C96 82, 124 82, 147 76 C138 48, 120 22, 110 8 Z" fill="url(#noseConeGrad)" />
+              <!-- Specular Titanium Nose Glint -->
+              <path d="M106 16 C99 28, 89 48, 85 68" stroke="rgba(255,255,255,0.55)" stroke-width="3" stroke-linecap="round" />
+
+              <!-- Carbon Interstage Band & Livery Accent -->
+              <path d="M66 206 C92 212, 128 212, 154 206 L154 222 C128 228, 92 228, 66 222 Z" fill="url(#carbonDark)" />
+              <path d="M66 198 C92 204, 128 204, 154 198" stroke="#59ead2" stroke-width="2.5" opacity="0.85" />
+              <path d="M66 234 L154 234" stroke="rgba(255,255,255,0.18)" stroke-width="1" />
+
+              <!-- Vertical Cylindrical Glint Highlight -->
+              <path d="M84 86 L84 244" stroke="rgba(255,255,255,0.45)" stroke-width="3.5" stroke-linecap="round" />
+
+              <!-- Central Cryogenic Main Engine Skirt & Curved Bell Nozzle -->
+              <path d="M84 259 L136 259 L131 271 L89 271 Z" fill="url(#carbonDark)" />
+              <path d="M90 270 C86 280, 82 288, 78 295 C98 299, 122 299, 142 295 C138 288, 134 280, 130 270 Z" fill="url(#nozzleBell)" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+              <ellipse cx="110" cy="295" rx="31" ry="4" fill="#020617" />
+            </svg>
+
+            <!-- Curved Titanium Porthole Capsule with Profile Portrait -->
             <div class="rocket-window-capsule">
               <img src="./assets/ashrith-balaji-profile.webp" alt="Ashrith Balaji" class="rocket-profile-avatar" />
               <div class="capsule-glass-glare"></div>
             </div>
-            <div class="rocket-hull-details">
-              <div class="hull-stripe"></div>
-              <div class="hull-rivets"></div>
+
+            <!-- Anchor Point at Exact Engine Nozzle Mouth for Canvas Exhaust & Fire -->
+            <div class="rocket-nozzle" aria-hidden="true"></div>
+
+            <!-- Realistic Multi-Stage Supersonic Plasma & Mach-Diamond Exhaust Plume -->
+            <div class="rocket-thrusters" aria-hidden="true">
+              <div class="plume-ambient-halo"></div>
+              <div class="plume-outer-flame"></div>
+              <div class="plume-mid-flame"></div>
+              <div class="plume-core-jet"></div>
+              <div class="mach-diamond mach-d1"></div>
+              <div class="mach-diamond mach-d2"></div>
+              <div class="mach-diamond mach-d3"></div>
+              <div class="booster-flame booster-flame-left"></div>
+              <div class="booster-flame booster-flame-right"></div>
             </div>
-            <div class="booster-pod booster-pod-left"></div>
-            <div class="booster-pod booster-pod-right"></div>
-            <div class="rocket-fin rocket-fin-left"></div>
-            <div class="rocket-fin rocket-fin-right"></div>
-          </div>
-          <!-- Thrusters & Fire Flames Effect -->
-          <div class="rocket-thrusters">
-            <div class="rocket-nozzle"></div>
-            <div class="flame-core"></div>
-            <div class="flame-outer"></div>
           </div>
         </div>
 

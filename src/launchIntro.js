@@ -1126,27 +1126,49 @@ export class LaunchIntroController {
   }
 
   spawnIgnitionBurst() {
-    const rocketEl = document.querySelector("#launch-rocket-container");
-    if (!rocketEl) return;
+    const nozzleEl = document.querySelector(".rocket-nozzle") || document.querySelector(".rocket-wrapper");
+    if (!nozzleEl) return;
 
-    const rect = rocketEl.getBoundingClientRect();
+    const rect = nozzleEl.getBoundingClientRect();
     const startX = rect.left + rect.width / 2;
-    const startY = rect.bottom - 40;
+    const startY = rect.bottom;
 
-    // Burst flames & smoke particles
-    for (let i = 0; i < 180; i++) {
-      const angle = (Math.PI / 180) * (Math.random() * 120 + 30);
-      const speed = Math.random() * 14 + 4;
+    // 1. Dense Volumetric Illuminated Smoke Cloud Burst rolling outward from launchpad
+    for (let i = 0; i < 65; i++) {
+      const spreadAngle = Math.PI * 0.5 + (Math.random() - 0.5) * (Math.PI * 0.88);
+      const speed = Math.random() * 5.2 + 1.8;
       this.particles.push({
-        x: startX + (Math.random() * 40 - 20),
-        y: startY,
-        vx: Math.cos(angle) * (Math.random() * 8 - 4),
+        x: startX + (Math.random() * 44 - 22),
+        y: startY + (Math.random() * 16 - 4),
+        vx: Math.cos(spreadAngle) * speed * 1.45,
+        vy: Math.sin(spreadAngle) * speed * 0.85,
+        drag: 0.955,
+        turbulence: Math.random() * Math.PI * 2,
+        size: Math.random() * 28 + 22,
+        warmth: Math.random() * 0.85, // Lit by orange ignition glow initially
+        alpha: Math.random() * 0.28 + 0.42,
+        decay: Math.random() * 0.008 + 0.006,
+        type: "smoke",
+      });
+    }
+
+    // 2. Superheated Plasma Plume & Glowing Incandescent Sparks
+    for (let i = 0; i < 95; i++) {
+      const angle = Math.PI * 0.5 + (Math.random() - 0.5) * (Math.PI * 0.44);
+      const speed = Math.random() * 14 + 5.5;
+      const isSpark = i > 58;
+      this.particles.push({
+        x: startX + (Math.random() * 22 - 11),
+        y: startY + (Math.random() * 8),
+        vx: Math.cos(angle) * speed * 0.65,
         vy: Math.sin(angle) * speed,
-        size: Math.random() * 18 + 8,
-        color: Math.random() > 0.4 ? "#ff5500" : (Math.random() > 0.5 ? "#ffcc00" : "#ffffff"),
-        alpha: 1,
-        decay: Math.random() * 0.02 + 0.015,
-        type: "fire",
+        drag: isSpark ? 0.965 : 0.93,
+        size: isSpark ? Math.random() * 2.4 + 1.2 : Math.random() * 20 + 10,
+        color: Math.random() > 0.45 ? "#ff7b00" : (Math.random() > 0.5 ? "#fde047" : "#ef4444"),
+        alpha: 1.0,
+        decay: isSpark ? Math.random() * 0.025 + 0.02 : Math.random() * 0.032 + 0.024,
+        type: isSpark ? "spark" : "fire",
+        trail: [],
       });
     }
   }
@@ -1514,57 +1536,91 @@ export class LaunchIntroController {
       this.drawBubble(b);
     }
 
-    // 3. Generate Thruster Exhaust during ignition & launch
-    const rocketEl = document.querySelector("#launch-rocket-container");
-    if (rocketEl && this.screenRumbleLevel > 0) {
-      const rect = rocketEl.getBoundingClientRect();
+    // 3. Generate Realistic Cryogenic Nozzle Fire, Sparks & Volumetric Smoke during ignition & launch
+    const nozzleEl = document.querySelector(".rocket-nozzle") || document.querySelector(".rocket-wrapper");
+    if (nozzleEl && this.screenRumbleLevel > 0) {
+      const rect = nozzleEl.getBoundingClientRect();
       const originX = rect.left + rect.width / 2;
-      const originY = rect.bottom - 30;
+      const originY = rect.bottom;
 
-      const pCount = this.screenRumbleLevel === 3 ? 12 : 5;
-      for (let i = 0; i < pCount; i++) {
+      const isLiftoff = this.screenRumbleLevel === 3;
+      const fCount = isLiftoff ? 8 : (this.screenRumbleLevel === 2 ? 5 : 2);
+      for (let i = 0; i < fCount; i++) {
+        // Turbulent supersonic fire & embers
         this.particles.push({
-          x: originX + (Math.random() * 24 - 12),
-          y: originY + (Math.random() * 10),
-          vx: (Math.random() - 0.5) * 3,
-          vy: Math.random() * 12 + 6,
-          size: Math.random() * 14 + 6,
-          color: Math.random() > 0.3 ? "#ff6600" : "#ffdd33",
-          alpha: 1,
-          decay: Math.random() * 0.04 + 0.02,
+          x: originX + (Math.random() * 20 - 10),
+          y: originY + Math.random() * 8,
+          vx: (Math.random() - 0.5) * (isLiftoff ? 3.2 : 1.8),
+          vy: Math.random() * (isLiftoff ? 13 : 7.5) + 4.5,
+          drag: 0.94,
+          size: Math.random() * (isLiftoff ? 18 : 11) + 7,
+          color: Math.random() > 0.45 ? "#ff7b00" : (Math.random() > 0.45 ? "#facc15" : "#dc2626"),
+          alpha: 0.95,
+          decay: Math.random() * 0.045 + 0.032,
           type: "fire",
         });
 
-        if (Math.random() > 0.4) {
+        // Fast incandescent thruster sparks
+        if (Math.random() > 0.45) {
           this.particles.push({
-            x: originX + (Math.random() * 40 - 20),
-            y: originY + (Math.random() * 15),
-            vx: (Math.random() - 0.5) * 5,
-            vy: Math.random() * 4 + 2,
-            size: Math.random() * 25 + 15,
-            color: "rgba(180, 190, 210, 0.4)",
-            alpha: 0.6,
-            decay: Math.random() * 0.015 + 0.008,
+            x: originX + (Math.random() * 24 - 12),
+            y: originY + Math.random() * 6,
+            vx: (Math.random() - 0.5) * 4.5,
+            vy: Math.random() * 15 + 7,
+            drag: 0.97,
+            size: Math.random() * 2.0 + 1.0,
+            color: Math.random() > 0.5 ? "#fef08a" : "#fb923c",
+            alpha: 1,
+            decay: Math.random() * 0.03 + 0.025,
+            type: "spark",
+            trail: [],
+          });
+        }
+
+        // Feathered volumetric billowing smoke clouds (warm-lit near nozzle, cooling to pale grey)
+        if (Math.random() > 0.2) {
+          this.particles.push({
+            x: originX + (Math.random() * 44 - 22),
+            y: originY + Math.random() * 20 + 12,
+            vx: (Math.random() - 0.5) * (isLiftoff ? 6.2 : 3.8),
+            vy: Math.random() * (isLiftoff ? 4.8 : 3.2) + 2.0,
+            drag: 0.958,
+            turbulence: Math.random() * Math.PI * 2,
+            size: Math.random() * (isLiftoff ? 34 : 22) + 20,
+            warmth: Math.random() * 0.75 + 0.25,
+            alpha: isLiftoff ? 0.56 : 0.36,
+            decay: Math.random() * 0.01 + 0.006,
             type: "smoke",
           });
         }
       }
     }
 
-    // 4. Render Rocket Particles
+    // 4. Render Volumetric Rocket Exhaust Particles (Fire Plumes, Radial Cloud Smoke, Spark Streaks)
     for (let i = this.particles.length - 1; i >= 0; i--) {
       const p = this.particles[i];
-      p.x += p.vx;
-      p.y += p.vy;
+      if (p.drag) {
+        p.vx *= p.drag;
+        p.vy *= p.drag;
+      }
+      if (p.type === "spark" && p.trail) {
+        p.trail.unshift({ x: p.x, y: p.y });
+        if (p.trail.length > 4) p.trail.pop();
+      }
+      if (p.type === "smoke") {
+        p.turbulence = (p.turbulence || 0) + 0.06;
+        p.x += p.vx + Math.sin(p.turbulence) * 0.55;
+        p.y += p.vy;
+        p.size *= 1.024;
+        p.warmth = Math.max(0, (p.warmth || 0) - 0.022);
+      } else {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.type === "fire") p.size *= 0.95;
+      }
       p.alpha -= p.decay;
 
-      if (p.type === "fire") {
-        p.size *= 0.96;
-      } else if (p.type === "smoke") {
-        p.size *= 1.03;
-      }
-
-      if (p.alpha <= 0 || p.size <= 0.5) {
+      if (p.alpha <= 0.01 || p.size <= 0.5) {
         this.particles.splice(i, 1);
         continue;
       }
@@ -1574,15 +1630,40 @@ export class LaunchIntroController {
 
       if (p.type === "fire") {
         const radGrd = this.ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size);
-        radGrd.addColorStop(0, "#ffffff");
-        radGrd.addColorStop(0.4, p.color);
-        radGrd.addColorStop(1, "rgba(255, 60, 0, 0)");
+        radGrd.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+        radGrd.addColorStop(0.28, "rgba(254, 240, 138, 0.85)");
+        radGrd.addColorStop(0.62, p.color);
+        radGrd.addColorStop(1, "rgba(220, 38, 38, 0)");
         this.ctx.fillStyle = radGrd;
         this.ctx.beginPath();
         this.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         this.ctx.fill();
+      } else if (p.type === "spark") {
+        if (p.trail && p.trail.length > 1) {
+          this.ctx.strokeStyle = p.color;
+          this.ctx.lineWidth = p.size * 0.85;
+          this.ctx.lineCap = "round";
+          this.ctx.beginPath();
+          this.ctx.moveTo(p.x, p.y);
+          this.ctx.lineTo(p.trail[p.trail.length - 1].x, p.trail[p.trail.length - 1].y);
+          this.ctx.stroke();
+        }
+        this.ctx.fillStyle = "#ffffff";
+        this.ctx.beginPath();
+        this.ctx.arc(p.x, p.y, p.size * 0.7, 0, Math.PI * 2);
+        this.ctx.fill();
       } else {
-        this.ctx.fillStyle = p.color;
+        // Multi-layered soft feathered cloud gradient (warm amber core -> cool vapor edge -> zero hard ring)
+        const w = p.warmth || 0;
+        const r = Math.round(180 + w * 75);
+        const g = Math.round(192 + w * 8);
+        const b = Math.round(208 - w * 115);
+        const smokeGrd = this.ctx.createRadialGradient(p.x, p.y, p.size * 0.08, p.x, p.y, p.size);
+        smokeGrd.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.55)`);
+        smokeGrd.addColorStop(0.45, `rgba(${Math.round(145 + w * 40)}, 155, 175, 0.26)`);
+        smokeGrd.addColorStop(0.78, "rgba(100, 116, 139, 0.08)");
+        smokeGrd.addColorStop(1, "rgba(71, 85, 105, 0)");
+        this.ctx.fillStyle = smokeGrd;
         this.ctx.beginPath();
         this.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         this.ctx.fill();
