@@ -16,10 +16,11 @@
         const theme = savedTheme ? savedTheme : (prefersLight ? "light" : "dark");
         document.documentElement.setAttribute("data-theme", theme);
 
+        const hash = window.location.hash;
         const hasHashTarget = Boolean(
-          window.location.hash &&
-          window.location.hash !== "#" &&
-          window.location.hash !== "#hero"
+          hash &&
+          hash !== "#" &&
+          hash !== "#hero"
         );
         const skipParam = new URLSearchParams(window.location.search).get("skipLaunch") === "true";
         if (!hasHashTarget && !skipParam) {
@@ -31,7 +32,44 @@
   <body>
     <!-- ROCKET LAUNCH OPENING ANIMATION OVERLAY -->
     <div id="launch-overlay" class="launch-overlay launch-active" aria-label="Portfolio Rocket Launch Intro">
-      <canvas id="launch-canvas" class="launch-canvas"></canvas>
+      <!-- Cosmic Backdrop Curtain (clips upward from bottom as rocket tows portfolio into view) -->
+      <div id="launch-space-curtain" class="launch-space-curtain">
+        <canvas id="launch-canvas" class="launch-canvas"></canvas>
+
+        <!-- COSMIC ELEMENTS: ASTRONAUTS, PLANETS & SPACESHIPS -->
+        <div class="launch-cosmos-layer" id="launch-cosmos-layer" aria-hidden="true">
+          <!-- Photorealistic Spacewalking Astronaut Floating in Microgravity -->
+          <div class="cosmos-element cosmos-astronaut" title="Spacewalking Astronaut">
+            <img src="./assets/astronaut-realistic.webp" alt="NASA Astronaut in Spacewalk" class="cosmos-img astronaut-img" loading="eager" />
+          </div>
+
+          <!-- Photorealistic Ringed Planet Saturn -->
+          <div class="cosmos-element cosmos-planet-saturn" title="Planet Saturn">
+            <img src="./assets/saturn-realistic.webp" alt="Planet Saturn with Rings" class="cosmos-img saturn-img" loading="eager" />
+          </div>
+
+          <!-- Photorealistic Crimson Mars -->
+          <div class="cosmos-element cosmos-planet-mars" title="Planet Mars">
+            <img src="./assets/mars-realistic.webp" alt="Planet Mars" class="cosmos-img mars-img" loading="eager" />
+          </div>
+
+          <!-- Photorealistic Medium Moon (Lower-Left Cosmos) -->
+          <div class="cosmos-element cosmos-planet-moon" id="cosmos-planet-moon" title="The Moon">
+            <img src="./assets/moon-realistic.webp" alt="The Moon" class="cosmos-img moon-img" loading="eager" />
+          </div>
+
+          <!-- Photorealistic Deep Space Exploration Cruiser -->
+          <div class="cosmos-element cosmos-spaceship" title="Deep Space Exploration Cruiser">
+            <img src="./assets/spaceship-realistic.webp" alt="Deep Space Cruiser" class="cosmos-img spaceship-img" loading="eager" />
+          </div>
+        </div>
+
+        <!-- PLANET EARTH HORIZON AT FOOTER (Photorealistic NASA Earth viewed from orbit) -->
+        <div class="launch-earth-horizon" id="launch-earth-horizon" aria-hidden="true">
+          <img src="./assets/earth-horizon.webp" alt="Planet Earth Horizon" class="earth-horizon-img" />
+        </div>
+      </div>
+
       <canvas id="launch-bubble-canvas" class="launch-bubble-canvas"></canvas>
 
       <div class="launch-top-controls">
@@ -45,34 +83,6 @@
         <button id="launch-skip-btn" class="launch-control-btn launch-skip-btn" type="button" aria-label="Skip Launch Intro">
           Skip Launch ✕
         </button>
-      </div>
-
-      <!-- COSMIC ELEMENTS: ASTRONAUTS, PLANETS & SPACESHIPS -->
-      <div class="launch-cosmos-layer" id="launch-cosmos-layer" aria-hidden="true">
-        <!-- Photorealistic Spacewalking Astronaut Floating in Microgravity -->
-        <div class="cosmos-element cosmos-astronaut" title="Spacewalking Astronaut">
-          <img src="./assets/astronaut-realistic.webp" alt="NASA Astronaut in Spacewalk" class="cosmos-img astronaut-img" loading="eager" />
-        </div>
-
-        <!-- Photorealistic Ringed Planet Saturn -->
-        <div class="cosmos-element cosmos-planet-saturn" title="Planet Saturn">
-          <img src="./assets/saturn-realistic.webp" alt="Planet Saturn with Rings" class="cosmos-img saturn-img" loading="eager" />
-        </div>
-
-        <!-- Photorealistic Crimson Mars -->
-        <div class="cosmos-element cosmos-planet-mars" title="Planet Mars">
-          <img src="./assets/mars-realistic.webp" alt="Planet Mars" class="cosmos-img mars-img" loading="eager" />
-        </div>
-
-        <!-- Photorealistic Medium Moon (Lower-Left Cosmos) -->
-        <div class="cosmos-element cosmos-planet-moon" id="cosmos-planet-moon" title="The Moon">
-          <img src="./assets/moon-realistic.webp" alt="The Moon" class="cosmos-img moon-img" loading="eager" />
-        </div>
-
-        <!-- Photorealistic Deep Space Exploration Cruiser -->
-        <div class="cosmos-element cosmos-spaceship" title="Deep Space Exploration Cruiser">
-          <img src="./assets/spaceship-realistic.webp" alt="Deep Space Cruiser" class="cosmos-img spaceship-img" loading="eager" />
-        </div>
       </div>
 
       <!-- INTERACTIVE CLICK TO OPEN GATE -->
@@ -241,11 +251,6 @@
           <p class="launch-profile-role">Java • Spring Boot • Microservices • AI Backends</p>
         </div>
       </div>
-
-      <!-- PLANET EARTH HORIZON AT FOOTER (Photorealistic NASA Earth viewed from orbit) -->
-      <div class="launch-earth-horizon" id="launch-earth-horizon" aria-hidden="true">
-        <img src="./assets/earth-horizon.webp" alt="Planet Earth Horizon" class="earth-horizon-img" />
-      </div>
     </div>
 
     <div class="scroll-progress" aria-hidden="true"></div>
@@ -392,7 +397,7 @@
             <span>Coding problems</span>
           </article>
           <article>
-            <strong data-counter="14">0</strong>
+            <strong data-counter="15">0</strong>
             <span>Engineered projects</span>
           </article>
           <article>
@@ -718,6 +723,146 @@
         <span>Java • Spring Boot • Scalable Backend Systems</span>
       </div>
     </footer>
+
+    <!-- IN-TAB PROJECT & SERVICE DETAILS OVERLAY (Preserves Fullscreen Mode) -->
+    <div id="project-detail-overlay" class="project-detail-overlay" aria-hidden="true" role="dialog" aria-label="Project & Service Details">
+      <header class="project-nav-bar">
+        <div class="project-nav-inner">
+          <div class="project-nav-left">
+            <button type="button" class="project-nav-back magnetic" id="pd-back-btn">
+              <span class="icon-back">←</span>
+              <span>Portfolio</span>
+            </button>
+            <div class="project-breadcrumbs" aria-label="Breadcrumb">
+              <span class="breadcrumb-sep">/</span>
+              <span class="breadcrumb-item" id="pd-breadcrumb-category">Projects</span>
+              <span class="breadcrumb-sep">/</span>
+              <span class="breadcrumb-current" id="pd-breadcrumb-title">Project Details</span>
+            </div>
+          </div>
+
+          <div class="project-nav-right">
+            <div class="custom-project-dropdown" id="pd-dropdown">
+              <button
+                class="dropdown-trigger-btn"
+                id="pd-dropdown-btn"
+                type="button"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+                aria-label="Switch Project or Service"
+              >
+                <span class="dropdown-trigger-icon">🚀</span>
+                <span class="dropdown-trigger-label" id="pd-dropdown-label">Switch Project</span>
+                <span class="dropdown-chevron" aria-hidden="true">▾</span>
+              </button>
+              <div class="dropdown-menu-list" id="pd-dropdown-list" role="listbox" aria-label="Projects & Services list">
+                <div class="dropdown-menu-header">
+                  <span>Select Project or Service</span>
+                </div>
+                <div class="dropdown-items-scroller" id="pd-dropdown-scroller"></div>
+              </div>
+            </div>
+
+            <button id="pd-fullscreen-btn" class="project-theme-btn magnetic" type="button" aria-label="Toggle Full Screen" title="Toggle Full Screen">
+              <span class="fullscreen-icon" aria-hidden="true">⛶</span>
+            </button>
+
+            <button id="pd-theme-btn" class="project-theme-btn magnetic" type="button" aria-label="Toggle theme" title="Toggle Theme">
+              <span class="theme-icon-dark" aria-hidden="true">☀️</span>
+              <span class="theme-icon-light" aria-hidden="true">🌙</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="project-detail-container" id="pd-main-container">
+        <div class="project-detail-layout">
+          <section class="project-detail-left" id="pd-left-col">
+            <div class="project-header-meta">
+              <span class="project-category-badge" id="pd-category-badge">Backend API</span>
+              <span class="project-period-badge" id="pd-period-badge">2026</span>
+              <span class="project-status-badge" id="pd-status-badge">
+                <span class="status-pulse-dot"></span>
+                Verified Architecture
+              </span>
+            </div>
+
+            <h1 class="project-detail-title" id="pd-title">Loading Project...</h1>
+            <p class="project-detail-tagline" id="pd-tagline"></p>
+
+            <div class="project-detail-actions" id="pd-actions"></div>
+
+            <div class="detail-section">
+              <h2 class="detail-section-title">Overview &amp; Purpose</h2>
+              <p class="project-full-desc" id="pd-desc"></p>
+            </div>
+
+            <div class="detail-section">
+              <h2 class="detail-section-title">Key Architectural Highlights</h2>
+              <ul class="project-highlights-list" id="pd-highlights"></ul>
+            </div>
+
+            <div class="detail-section">
+              <h2 class="detail-section-title">System Specifications</h2>
+              <div class="system-specs-grid" id="pd-specs-grid"></div>
+            </div>
+
+            <div class="detail-section">
+              <h2 class="detail-section-title">Technologies &amp; Frameworks</h2>
+              <div class="project-tech-chips" id="pd-tech"></div>
+            </div>
+
+            <div class="project-detail-pager" id="pd-pager">
+              <button id="pd-prev-btn" class="button button-ghost pager-btn magnetic" type="button">
+                <span>← Previous</span>
+              </button>
+              <button id="pd-next-btn" class="button button-ghost pager-btn magnetic" type="button">
+                <span>Next →</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="project-detail-right" id="pd-right-col">
+            <div class="pictures-slider-showcase" id="pd-slider-showcase">
+              <div class="pictures-slider-header">
+                <div class="slider-header-left">
+                  <span class="slider-live-badge" id="pd-slider-live-badge">
+                    <span class="badge-icon" id="pd-slider-badge-icon">🖥️</span>
+                    <span id="pd-slider-badge-text">Slide 1 / 2 • UI Dashboard Preview</span>
+                  </span>
+                </div>
+                <div class="slider-header-controls">
+                  <button class="slider-nav-btn slider-prev-btn" id="pd-slider-prev" type="button" aria-label="Previous Slide">❮</button>
+                  <button class="slider-nav-btn slider-next-btn" id="pd-slider-next" type="button" aria-label="Next Slide">❯</button>
+                </div>
+              </div>
+
+              <div class="pictures-scroll-container" id="pd-scroll-container">
+                <div class="pictures-scroll-track" id="pd-scroll-track"></div>
+              </div>
+
+              <div class="slider-dots-wrapper">
+                <div class="slider-dots-tabs" id="pd-dots-tabs"></div>
+                <span class="slider-hint-text">Auto-scrolling • Swipe or use ❮ ❯</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div id="pd-lightbox-modal" class="lightbox-modal" aria-hidden="true" role="dialog" aria-label="Enlarged Image View">
+        <div class="lightbox-backdrop" id="pd-lightbox-backdrop"></div>
+        <div class="lightbox-dialog">
+          <button class="lightbox-close-btn" id="pd-lightbox-close" type="button" aria-label="Close Enlarged View">✕</button>
+          <div class="lightbox-content">
+            <img id="pd-lightbox-img" src="" alt="Full Resolution Preview" class="lightbox-full-img" />
+            <p id="pd-lightbox-caption" class="lightbox-caption"></p>
+          </div>
+        </div>
+      </div>
+
+      <div id="pd-toast" class="project-toast" aria-live="polite"></div>
+    </div>
 
     <script type="module" src="./src/main.js"></script>
   </body>

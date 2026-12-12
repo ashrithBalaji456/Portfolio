@@ -48,6 +48,51 @@ export const projects = [
     live: "https://app-store-frontend-sigma.vercel.app/",
   },
   {
+    id: "dsa-atlas",
+    title: "DSA Atlas — Interactive Algorithm Visualizer & Java Tracer",
+    tagline: "Full-Stack Interview Prep Platform with 4,700+ Unified Problems, Memory Flow Simulator & Live JVM Execution Tracer",
+    period: "Nov 2026",
+    category: "Full-Stack & Algorithms",
+    tags: ["Backend", "Data", "Docker"],
+    description: "Unified full-stack DSA, Company Prep, SQL Zero-to-Hero, and Aptitude platform (React 19 + TypeScript + Tailwind CSS 4 + Framer Motion on Vercel paired with a Dockerized JavaTracer API on Render) featuring step-by-step memory & recursion tree visualizers across 4,716 curated items.",
+    problemSolved: {
+      challenge: "Developers preparing for technical interviews struggle with memorizing static code solutions without seeing how pointers, heap structures, recursion call trees, and SQL tables mutate step by step across fragmented prep platforms.",
+      solution: "Engineered a unified 10-tab interactive workspace combining deterministic Flow Visualization simulators, Recursion Tree & Memory Connector panels, and a Dockerized JavaTracer backend sandbox on Render with concurrency caps and IP rate limiting to compile and trace live Java execution.",
+      outcome: "Consolidated 4,716 curated problems across 20 DSA categories, company-specific OA code banks, SQL Zero-to-Hero visualizers, and aptitude analytics with LocalStorage mastery tracking and JSON backup."
+    },
+    systemSpecs: {
+      architecture: "React 19 SPA on Vercel + Dockerized Node.js / JavaTracer Sandbox Microservice on Render",
+      persistence: "Static Unified Problem & Company Catalog (4,716 Items) + LocalStorage Progress & JSON Export",
+      security: "Allowlisted CORS Origins, 30 req/min Per-IP Rate Limiter & Max-3 Concurrent JVM Trace Isolation",
+      features: "Live Java Execution Tracer, Recursion Tree & Memory Simulators, 20 DSA Categories, SQL & Aptitude Labs"
+    },
+    highlights: [
+      "Unified 4,716-Item Technical Prep Engine: Organized 20 core DSA categories, company-specific prep banks, OA code bank, SQL Zero-to-Hero visualizers, and aptitude modules into a URL-hash synchronized 10-tab interface",
+      "Interactive Flow & Memory Visualizers: Built animated FlowVisualization, RecursionTreePanel, MemoryConnectorsPanel, and StructureVisualizers with step playback, variable snapshots, complexity breakdowns, and confetti progress rewards",
+      "Dockerized Live Java Execution Tracer (dsa-atlas-java-tracer): Engineered a Node.js + JavaTracer.java backend sandbox deployed in Docker on Render supporting dynamic javac compilation, JVM trace streaming, concurrent trace capping (MAX_CONCURRENT_TRACES=3), and per-IP rate limiting",
+      "Comprehensive Company, SQL & Aptitude Labs: Added dedicated dashboards for company OA banks (Infosys, TCS, Microsoft, Qualcomm, Deloitte, etc.), interactive SQL visualizers, and topic mastery gauges",
+      "Zero-Friction Client Architecture: Engineered with React 19, TypeScript, Tailwind CSS v4, Framer Motion, Lucide React, and Oxlint quality checks with full LocalStorage progress export/import"
+    ],
+    tech: [
+      "React 19",
+      "TypeScript",
+      "Java (JavaTracer)",
+      "Node.js",
+      "Tailwind CSS 4",
+      "Framer Motion",
+      "Vite",
+      "Docker",
+      "Render",
+      "Vercel",
+      "Canvas Confetti",
+      "LocalStorage API"
+    ],
+    image: "./assets/project-dsa-atlas.webp",
+    devImage: "./assets/project-dsa-atlas-dev.webp",
+    github: "https://github.com/ashrithBalaji456/DSA_CARD_VISUALIZER",
+    live: "https://dsa-card-visualizer.vercel.app/",
+  },
+  {
     id: "railway-live-tracker",
     title: "Indian Railway Live Tracker & RailAI Assistant",
     tagline: "Cross-Platform Real-Time Railway Telemetry, Android App & Gemini AI Assistant",

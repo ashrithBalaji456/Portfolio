@@ -34,6 +34,8 @@ export class LaunchIntroController {
     this.isGateOpen = false;
     this.countdownValue = 7;
     this.screenRumbleLevel = 0; // 0: none, 1: light, 2: heavy, 3: extreme
+    this.bannerTow = null;
+    this.towRafId = null;
   }
 
   init() {
@@ -1105,7 +1107,7 @@ export class LaunchIntroController {
       this.setRumble(3);
 
       if (rocketEl) {
-        rocketEl.className = "launch-rocket-container rocket-launching";
+        rocketEl.className = "launch-rocket-container";
       }
 
       const earthEl = document.querySelector("#launch-earth-horizon");
@@ -1114,15 +1116,191 @@ export class LaunchIntroController {
       }
 
       this.spawnIgnitionBurst();
+      this.startBannerTowReveal();
     }, 7000);
     this.timers.push(goTimer);
+  }
 
-    // 9800ms: Liftoff completion & dissolve into portfolio
-    const finishTimer = setTimeout(() => {
-      if (this.isFinished) return;
+  startBannerTowReveal() {
+    const rocketEl = document.querySelector("#launch-rocket-container");
+    const profileCard = rocketEl?.querySelector(".launch-profile-card");
+    const spaceCurtain = document.querySelector("#launch-space-curtain");
+    const mainEl = document.querySelector("main");
+    const topbarEl = document.querySelector(".topbar");
+    const hudEl = this.hud;
+
+    if (!rocketEl || !spaceCurtain || !mainEl) {
       this.finishLaunch();
-    }, 9800);
-    this.timers.push(finishTimer);
+      return;
+    }
+
+    // Fade out the small launch card so the real portfolio slides directly up underneath the rocket
+    if (profileCard) {
+      profileCard.style.transition = "opacity 0.28s ease, transform 0.28s ease";
+      profileCard.style.opacity = "0";
+      profileCard.style.transform = "translateY(16px) scale(0.95)";
+    }
+
+    // Immediately fade countdown HUD out of the rocket's flight path
+    if (hudEl) {
+      hudEl.classList.add("launch-hud-departing");
+    }
+
+    // Place portfolio just off the bottom edge and hide topbar until final docking
+    const vh = window.innerHeight || 800;
+    mainEl.classList.add("portfolio-towing");
+    mainEl.style.transform = `translate3d(0, ${vh}px, 0)`;
+    if (topbarEl) {
+      topbarEl.classList.add("topbar-towing");
+    }
+
+    // Read true zero-transform nozzle baseline (prevents any residual transition/animation offset)
+    rocketEl.style.transition = "none";
+    rocketEl.style.animation = "none";
+    rocketEl.style.transform = "translate3d(0, 0px, 0)";
+    const baseNozzleRect = (document.querySelector(".rocket-nozzle") || rocketEl).getBoundingClientRect();
+    const baseNozzleY = baseNozzleRect.bottom;
+    const initialGap = Math.max(48, vh - baseNozzleY);
+    const flightGap = 54; // Keeps full curved rocket (nose cone to exhaust) framed right above the rising banner
+
+    // Initial clip & transform on frame 0 so spaceCurtain, mainEl, rocketEl & canvas stay 100% frame-locked
+    spaceCurtain.style.clipPath = "inset(0 0 0% 0)";
+
+    this.bannerTow = {
+      active: true,
+      bannerTopY: vh,
+      rocketOffsetY: 0,
+      towOpacity: 0,
+      startTime: performance.now(),
+      duration: 3000,
+      vh,
+      baseNozzleY,
+      initialGap,
+      flightGap,
+      rocketEl,
+      spaceCurtain,
+      mainEl,
+      topbarEl,
+    };
+  }
+
+  stepBannerTow(now) {
+    const tow = this.bannerTow;
+    if (!tow || !tow.active || this.isFinished) return;
+
+    const { vh, baseNozzleY, initialGap, flightGap, rocketEl, spaceCurtain, mainEl, topbarEl, startTime, duration } = tow;
+    const elapsed = now - startTime;
+    const p = Math.min(1, elapsed / duration);
+
+    // Smooth ease-in-out curve (tension pull -> steady sky-banner climb -> gentle dock at top)
+    const towRaw = Math.max(0, Math.min(1, (p - 0.12) / 0.88));
+    const towEase = towRaw < 0.5 ? 4 * towRaw * towRaw * towRaw : 1 - Math.pow(-2 * towRaw + 2, 3) / 2;
+    const bannerTopY = vh * (1 - towEase);
+
+    // Smoothly transition from pad gap -> 54px towing clearance, then boost rocket off the top in final 22%
+    const gapBlend = Math.min(1, p / 0.25);
+    const currentGap = initialGap + (flightGap - initialGap) * gapBlend;
+    const releaseBoost = towEase > 0.78 ? Math.pow((towEase - 0.78) / 0.22, 1.45) * 330 : 0;
+    const targetNozzleY = bannerTopY - currentGap - releaseBoost;
+    const currentRocketY = targetNozzleY - baseNozzleY;
+    rocketEl.style.transform = `translate3d(0, ${currentRocketY.toFixed(2)}px, 0)`;
+
+    // Keep space backdrop clipped strictly above bannerTopY so portfolio rises seamlessly underneath
+    const clippedFromBottomPct = ((vh - bannerTopY) / vh) * 100;
+    spaceCurtain.style.clipPath = `inset(0 0 ${clippedFromBottomPct.toFixed(3)}% 0)`;
+
+    // Drag <main> upward smoothly from down to up!
+    mainEl.style.transform = `translate3d(0, ${bannerTopY.toFixed(2)}px, 0)`;
+
+    // Dock navbar gracefully as banner settles near top
+    if (topbarEl && towEase > 0.84) {
+      topbarEl.classList.remove("topbar-towing");
+      topbarEl.classList.add("topbar-docked");
+    }
+
+    tow.bannerTopY = bannerTopY;
+    tow.rocketOffsetY = currentRocketY;
+    tow.towOpacity = Math.min(1, p * 4.5) * (1 - Math.max(0, (towEase - 0.88) / 0.12));
+
+    if (p >= 1) {
+      this.finishLaunch();
+    }
+  }
+
+  drawBannerTowTethers() {
+    if (!this.bannerTow || !this.bannerTow.active) return;
+    const bCtx = this.bubbleCtx || this.ctx;
+    const cw = (this.bubbleCanvas || this.canvas)?.width || window.innerWidth;
+    const { bannerTopY, towOpacity } = this.bannerTow;
+    if (!bCtx || towOpacity <= 0.01) return;
+
+    const nozzleEl = document.querySelector(".rocket-nozzle");
+    const wrapperEl = document.querySelector(".rocket-wrapper");
+    const anchorEl = nozzleEl || wrapperEl;
+    if (!anchorEl) return;
+
+    const rect = anchorEl.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const rocketAnchorY = rect.top - 16;
+
+    // Only draw tow cables while rocket SRB hitches sit above the rising banner edge
+    if (bannerTopY > rocketAnchorY + 8) {
+      const leftRocketX = cx - 49;
+      const rightRocketX = cx + 49;
+      const bannerSpread = Math.min(260, cw * 0.24);
+      const leftBannerX = cx - bannerSpread;
+      const rightBannerX = cx + bannerSpread;
+
+      bCtx.save();
+      bCtx.globalAlpha = Math.max(0, Math.min(1, towOpacity));
+
+      // Glowing Left & Right Tow Cables connecting Rocket Boosters -> Rising Portfolio Banner Edge
+      const drawCable = (x1, y1, x2, y2, curveSign) => {
+        const ctrlX = (x1 + x2) / 2 + curveSign * 14;
+        const ctrlY = (y1 + y2) / 2;
+        const grad = bCtx.createLinearGradient(x1, y1, x2, y2);
+        grad.addColorStop(0, "rgba(253, 224, 71, 0.85)");
+        grad.addColorStop(0.45, "rgba(89, 234, 210, 0.72)");
+        grad.addColorStop(1, "rgba(138, 180, 255, 0.92)");
+
+        bCtx.strokeStyle = grad;
+        bCtx.lineWidth = 2.0;
+        bCtx.shadowColor = "rgba(89, 234, 210, 0.65)";
+        bCtx.shadowBlur = 10;
+        bCtx.beginPath();
+        bCtx.moveTo(x1, y1);
+        bCtx.quadraticCurveTo(ctrlX, ctrlY, x2, y2);
+        bCtx.stroke();
+
+        // Hitch energy anchor bead at the portfolio edge
+        bCtx.fillStyle = "#59ead2";
+        bCtx.beginPath();
+        bCtx.arc(x2, bannerTopY, 3.6, 0, Math.PI * 2);
+        bCtx.fill();
+      };
+
+      drawCable(leftRocketX, rocketAnchorY, leftBannerX, bannerTopY, -1);
+      drawCable(rightRocketX, rocketAnchorY, rightBannerX, bannerTopY, 1);
+
+      // Luminous leading-edge horizon line across the top of the dragged portfolio banner
+      const edgeGrad = bCtx.createLinearGradient(0, bannerTopY, cw, bannerTopY);
+      edgeGrad.addColorStop(0, "transparent");
+      edgeGrad.addColorStop(0.25, "rgba(89, 234, 210, 0.55)");
+      edgeGrad.addColorStop(0.5, "rgba(255, 255, 255, 0.9)");
+      edgeGrad.addColorStop(0.75, "rgba(138, 180, 255, 0.55)");
+      edgeGrad.addColorStop(1, "transparent");
+
+      bCtx.shadowColor = "rgba(89, 234, 210, 0.5)";
+      bCtx.shadowBlur = 14;
+      bCtx.strokeStyle = edgeGrad;
+      bCtx.lineWidth = 2.4;
+      bCtx.beginPath();
+      bCtx.moveTo(0, bannerTopY);
+      bCtx.lineTo(cw, bannerTopY);
+      bCtx.stroke();
+
+      bCtx.restore();
+    }
   }
 
   spawnIgnitionBurst() {
@@ -1185,6 +1363,12 @@ export class LaunchIntroController {
 
   updateAndRenderParticles() {
     if (!this.ctx || !this.canvas) return;
+
+    // Advance unified banner-tow physics in the exact same frame before rendering canvas layers
+    if (this.bannerTow?.active) {
+      this.stepBannerTow(performance.now());
+      if (this.isFinished) return;
+    }
 
     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     if (this.bubbleCtx && this.bubbleCanvas) {
@@ -1509,8 +1693,20 @@ export class LaunchIntroController {
       }
     }
 
+    // Clip bubbleCanvas effects strictly above the rising portfolio edge during banner tow
+    const towClipActive = Boolean(this.bannerTow?.active && this.bubbleCtx && this.bubbleCanvas);
+    if (towClipActive) {
+      this.bubbleCtx.save();
+      this.bubbleCtx.beginPath();
+      this.bubbleCtx.rect(0, 0, this.bubbleCanvas.width, Math.max(0, this.bannerTow.bannerTopY + 8));
+      this.bubbleCtx.clip();
+    }
+
     // C. Render Realistic Comet Atmospheric Impact Blasts (Superbolide detonation, shockwaves & plasma ejecta)
     this.renderCometBlasts();
+
+    // D. Draw Luminous Banner-Tow Cables & Leading Edge when Rocket is dragging portfolio upward
+    this.drawBannerTowTethers();
 
     // 2. Render Bubbles (Screen-filling iridescent 3D bubbles from click burst)
     for (let i = this.bubbles.length - 1; i >= 0; i--) {
@@ -1534,6 +1730,10 @@ export class LaunchIntroController {
       }
 
       this.drawBubble(b);
+    }
+
+    if (towClipActive) {
+      this.bubbleCtx.restore();
     }
 
     // 3. Generate Realistic Cryogenic Nozzle Fire, Sparks & Volumetric Smoke during ignition & launch
@@ -1744,6 +1944,38 @@ export class LaunchIntroController {
       this.animFrameId = null;
     }
 
+    if (this.towRafId) {
+      cancelAnimationFrame(this.towRafId);
+      this.towRafId = null;
+    }
+    this.bannerTow = null;
+
+    // Cleanly restore main, topbar, space curtain, rocket, and HUD transforms
+    const mainEl = document.querySelector("main");
+    if (mainEl) {
+      mainEl.classList.remove("portfolio-towing");
+      mainEl.style.transform = "";
+    }
+    const topbarEl = document.querySelector(".topbar");
+    if (topbarEl) {
+      topbarEl.classList.remove("topbar-towing", "topbar-docked");
+    }
+    if (this.hud) {
+      this.hud.classList.remove("launch-hud-departing");
+      this.hud.style.opacity = "";
+    }
+    if (this.rocketContainer) {
+      this.rocketContainer.style.transform = "";
+      this.rocketContainer.style.transition = "";
+      this.rocketContainer.style.animation = "";
+      const profileCard = this.rocketContainer.querySelector(".launch-profile-card");
+      if (profileCard) {
+        profileCard.style.opacity = "";
+        profileCard.style.transform = "";
+        profileCard.style.transition = "";
+      }
+    }
+
     this.setScrollLock(false);
 
     if (this.overlay) {
@@ -1752,7 +1984,11 @@ export class LaunchIntroController {
         this.overlay.classList.remove("launch-active");
         this.overlay.classList.add("launch-hidden");
         this.overlay.style.display = "none";
-      }, 500);
+        const spaceCurtain = document.querySelector("#launch-space-curtain");
+        if (spaceCurtain) {
+          spaceCurtain.style.clipPath = "";
+        }
+      }, 400);
     }
   }
 
@@ -1763,16 +1999,35 @@ export class LaunchIntroController {
     this.isGateOpen = false;
     this.countdownValue = 7;
     this.clearTimers();
+    if (this.towRafId) {
+      cancelAnimationFrame(this.towRafId);
+      this.towRafId = null;
+    }
+    this.bannerTow = null;
     this.setRumble(0);
     this.bubbles = [];
     this.particles = [];
     this.tailStars = [];
     this.comets = [];
     this.cometBlasts = [];
-    this.nextTailStarTime = Date.now() + 800;
-    this.nextCometTime = Date.now() + 1800;
+    this.nextTailStarTime = Date.now() + 350;
+    this.nextCometTime = Date.now() + 900;
     if (this.bubbleCtx && this.bubbleCanvas) {
       this.bubbleCtx.clearRect(0, 0, this.bubbleCanvas.width, this.bubbleCanvas.height);
+    }
+
+    const mainEl = document.querySelector("main");
+    if (mainEl) {
+      mainEl.classList.remove("portfolio-towing");
+      mainEl.style.transform = "";
+    }
+    const topbarEl = document.querySelector(".topbar");
+    if (topbarEl) {
+      topbarEl.classList.remove("topbar-towing", "topbar-docked");
+    }
+    const spaceCurtain = document.querySelector("#launch-space-curtain");
+    if (spaceCurtain) {
+      spaceCurtain.style.clipPath = "";
     }
 
     if (this.overlay) {
@@ -1786,7 +2041,9 @@ export class LaunchIntroController {
       this.gate.classList.remove("launch-gate-leaving", "launch-gate-hidden");
     }
     if (this.hud) {
+      this.hud.classList.remove("launch-hud-departing");
       this.hud.style.display = "none";
+      this.hud.style.opacity = "";
     }
 
     const countdownEl = document.querySelector("#launch-countdown-num");
@@ -1796,7 +2053,16 @@ export class LaunchIntroController {
 
     if (this.rocketContainer) {
       this.rocketContainer.style.display = "none";
+      this.rocketContainer.style.transform = "";
+      this.rocketContainer.style.transition = "";
+      this.rocketContainer.style.animation = "";
       this.rocketContainer.className = "launch-rocket-container rocket-prelaunch";
+      const profileCard = this.rocketContainer.querySelector(".launch-profile-card");
+      if (profileCard) {
+        profileCard.style.opacity = "";
+        profileCard.style.transform = "";
+        profileCard.style.transition = "";
+      }
     }
 
     const earthEl = document.querySelector("#launch-earth-horizon");

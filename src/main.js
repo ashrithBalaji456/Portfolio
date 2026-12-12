@@ -1,6 +1,9 @@
 import { initLaunchIntro } from "./launchIntro.js";
 import { projects } from "./projectsData.js";
 import { freelanceProjects } from "./freelanceData.js";
+import { createProjectDetailOverlay } from "./projectDetailOverlay.js";
+
+let projectDetailOverlay = null;
 
 const skillCategories = [
   { title: "Languages", icon: "{ }", skills: ["Java"] },
@@ -132,6 +135,7 @@ const contactInfo = [
 const filters = ["All", "Backend", "Microservices", "Mobile", "AI", "Data", "Docker"];
 const assistantPrompts = [
   "Tell me about the App Store",
+  "Tell me about DSA Atlas",
   "Tell me about the railway tracker",
   "Tell me about LedgerFlow",
   "Tell me about the tour expense tracker",
@@ -238,8 +242,8 @@ function renderProjects(activeFilter = "All") {
               <span class="icon icon-github" aria-hidden="true"></span> Code
             </a>
             ${liveLink}
-            <a class="button button-primary project-details-btn magnetic" href="./project.html?id=${project.id}" target="_blank" rel="noopener noreferrer" title="Open project in new page">
-              <span class="btn-icon">📖</span> Details ↗
+            <a class="button button-primary project-details-btn magnetic" href="./project.html?id=${project.id}" data-detail-id="${project.id}" title="View project details">
+              <span class="btn-icon">📖</span> Details
             </a>
             <button class="button button-ghost project-audio-btn magnetic" data-index="${index}" aria-label="Listen to project details">
               <span class="audio-btn-icon" style="display:inline-flex; align-items:center; margin-right:4px;">
@@ -350,12 +354,9 @@ function renderFreelance() {
         ? `<span class="freelance-status-active">⚡ ${project.statusBadge}</span>`
         : "";
 
-      const hasDetailsPage = projects.some((p) => p.id === project.id);
-      const detailsLink = hasDetailsPage
-        ? `<a class="button button-primary project-details-btn magnetic" href="./project.html?id=${project.id}" target="_blank" rel="noopener noreferrer" title="Open project architecture in new page">
-             <span class="btn-icon">📖</span> Details ↗
-           </a>`
-        : "";
+      const detailsLink = `<a class="button button-primary project-details-btn magnetic" href="./project.html?id=${project.id}" data-detail-id="${project.id}" title="View architecture &amp; details">
+             <span class="btn-icon">📖</span> Details
+           </a>`;
 
       return `
         <article class="project-card freelance-card reveal-item" data-project-id="${project.id}" style="--delay:${index * 60}ms" tabindex="0">
@@ -383,9 +384,31 @@ function renderFreelance() {
     .join("");
 
   setupProjectMediaCarousel();
+  setupProjectCardClick();
+}
+
+function openDetailInTab(projectId) {
+  if (projectDetailOverlay) {
+    projectDetailOverlay.openById(projectId, true);
+  } else {
+    window.location.href = `./project.html?id=${encodeURIComponent(projectId)}`;
+  }
 }
 
 function setupProjectCardClick() {
+  if (!window._hasDetailLinkDelegate) {
+    window._hasDetailLinkDelegate = true;
+    document.addEventListener("click", (e) => {
+      const detailLink = e.target.closest(".project-details-btn");
+      if (!detailLink || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const detailId = detailLink.dataset.detailId || detailLink.closest(".project-card[data-project-id]")?.dataset.projectId;
+      if (detailId) {
+        e.preventDefault();
+        openDetailInTab(detailId);
+      }
+    });
+  }
+
   const cards = document.querySelectorAll(".project-card[data-project-id]");
   cards.forEach((card) => {
     if (card._hasCardClickListener) return;
@@ -398,19 +421,19 @@ function setupProjectCardClick() {
       // If click was on child action button, link, media or dot, let its own handler execute
       if (
         e.target.closest("a") ||
-        e.target.closest(".project-audio-btn") ||
+        e.target.closest("button") ||
         e.target.closest(".project-media") ||
         e.target.closest(".slide-dot")
       ) {
         return;
       }
-      window.open(`./project.html?id=${encodeURIComponent(projectId)}`, "_blank");
+      openDetailInTab(projectId);
     });
 
     card.addEventListener("keydown", (e) => {
       if ((e.key === "Enter" || e.key === " ") && !e.target.closest("a") && !e.target.closest("button")) {
         e.preventDefault();
-        window.open(`./project.html?id=${encodeURIComponent(projectId)}`, "_blank");
+        openDetailInTab(projectId);
       }
     });
   });
@@ -1203,12 +1226,16 @@ function setupAssistant() {
       return "Ashrith Labs — Personal App Store (Ashrith_Store) is a full-stack software distribution platform live at https://app-store-frontend-sigma.vercel.app/.\nBackend: Java 21 & Spring Boot 3.4 modular monolith (10 modules, 13 Flyway PostgreSQL tables on Neon, JJWT + rotating refresh token family revocation, HMAC-SHA256 GitHub & Vercel/Render webhooks, SSRF-safe 5-hop download proxy, and SemVer rollback).\nFrontend: React 19, TypeScript, Tailwind CSS 4, and TanStack React Query.";
     }
 
+    if (/(dsa|atlas|visualizer|algorithm|java tracer|leetcode|aptitude|sql)/.test(text)) {
+      return "DSA Atlas — Interactive Algorithm Visualizer & Java Tracer (Nov 2026) is live at https://dsa-card-visualizer.vercel.app/.\nIt unifies 4,716 curated problems across 20 DSA categories, company prep banks, SQL Zero-to-Hero labs, and Aptitude dashboards, backed by interactive Flow/Recursion/Memory visualizers and a Dockerized JavaTracer sandbox API on Render.";
+    }
+
     if (projectMatch) {
       return `${projectMatch.title} (${projectMatch.period})\n${projectMatch.description}\nKey points: ${projectMatch.highlights.slice(0, 3).join("; ")}.\nTech: ${projectMatch.tech.join(", ")}.`;
     }
 
     if (/(project|portfolio|work)/.test(text)) {
-      return "Highlighted engineering projects include Ashrith Labs Personal App Store, Indian Railway Live Tracker & RailAI Assistant, Smart Sleep Timer Android Engine, LedgerFlow Multi-Tenant Loan & Debt Management System, Tour Expense Tracker Platform, Nexus Subscription Center, Referral Hub Automated Job Outreach, Tasker AHT Productivity Tracking System, Hospital Management System, Service Manager, Fitness Tracker Microservices, Quiz Microservices, and MoodFlix recommendation backend.\nAsk me about a specific one like app store, railway, sleep timer, ledgerflow, tour, expense tracker, nexus, referral hub, tasker, hospital, service manager, fitness, quiz, or startup.";
+      return "Highlighted engineering projects include Ashrith Labs Personal App Store, DSA Atlas Algorithm Visualizer & Java Tracer, Indian Railway Live Tracker & RailAI Assistant, Smart Sleep Timer Android Engine, LedgerFlow Multi-Tenant Loan & Debt Management System, Tour Expense Tracker Platform, Nexus Subscription Center, Referral Hub Automated Job Outreach, Tasker AHT Productivity Tracking System, Hospital Management System, Service Manager, Fitness Tracker Microservices, Quiz Microservices, and MoodFlix recommendation backend.\nAsk me about a specific one like app store, dsa atlas, railway, sleep timer, ledgerflow, tour, expense tracker, nexus, referral hub, tasker, hospital, service manager, fitness, quiz, or startup.";
     }
 
     if (/(experience|intern|ethara|llm)/.test(text)) {
@@ -2218,7 +2245,20 @@ function boot() {
   setupTalkingPortrait();
   setupProjectAudio();
   initLaunchIntro();
-  setupFullscreenToggle();
+  const fsApi = setupFullscreenToggle();
+  projectDetailOverlay = createProjectDetailOverlay({
+    onThemeToggle: () => document.querySelector("#theme-toggle")?.click(),
+    getIsFullscreen: fsApi.isFullscreen,
+    onFullscreenToggle: fsApi.toggleFullscreen,
+  });
+
+  if (window.location.hash.startsWith("#details=")) {
+    const initialId = decodeURIComponent(window.location.hash.slice("#details=".length));
+    if (initialId) {
+      projectDetailOverlay.openById(initialId, false);
+    }
+  }
+
   setupSmoothAnchorScroll();
   setupButtonRipples();
 }
@@ -2228,8 +2268,6 @@ function setupFullscreenToggle() {
     document.querySelector("#launch-fullscreen-toggle"),
     document.querySelector("#portfolio-fullscreen-toggle"),
   ].filter(Boolean);
-
-  if (!buttons.length) return;
 
   const isFullscreen = () =>
     Boolean(
@@ -2257,7 +2295,7 @@ function setupFullscreenToggle() {
   };
 
   const toggleFullscreen = async (e) => {
-    e.stopPropagation();
+    if (e && e.stopPropagation) e.stopPropagation();
     try {
       if (isFullscreen()) {
         if (document.exitFullscreen) {
@@ -2282,6 +2320,8 @@ function setupFullscreenToggle() {
   document.addEventListener("fullscreenchange", syncButtons);
   document.addEventListener("webkitfullscreenchange", syncButtons);
   syncButtons();
+
+  return { isFullscreen, toggleFullscreen };
 }
 
 function setupSmoothAnchorScroll() {

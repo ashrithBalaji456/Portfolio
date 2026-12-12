@@ -57,6 +57,11 @@ html.launch-locked body {
   overscroll-behavior: none;
 }
 
+html.launch-locked .assistant-toggle {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
 body {
   min-height: 100vh;
   margin: 0;
@@ -3116,15 +3121,45 @@ h1 {
   align-items: center;
   justify-content: space-between;
   padding: 40px 20px 60px 20px;
-  background: #050608;
-  background-image: radial-gradient(circle at 50% 30%, #0c121e 0%, #050608 80%);
+  background: transparent;
   color: #f6f7fb;
   overflow: hidden;
   user-select: none;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.5s ease;
+  transition: opacity 0.45s ease;
   box-sizing: border-box;
+}
+
+.launch-space-curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: #050608;
+  background-image: radial-gradient(circle at 50% 30%, #0c121e 0%, #050608 80%);
+  overflow: hidden;
+  pointer-events: none;
+  will-change: clip-path;
+}
+
+.topbar.topbar-towing {
+  opacity: 0 !important;
+  transform: translate(-50%, -26px) !important;
+  pointer-events: none !important;
+  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.topbar.topbar-docked {
+  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+main.portfolio-towing {
+  will-change: transform;
+  background: var(--bg);
+}
+
+[data-theme="light"] main.portfolio-towing {
+  background: #f8fafc;
 }
 
 .launch-overlay.launch-active {
@@ -3205,7 +3240,7 @@ h1 {
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 28; /* Above cosmos elements (z-index: 5) and gate card so bubbles cover all pictures! */
+  z-index: 22; /* Above space curtain (z-index: 1), underneath ascending rocket (z-index: 26) so tow cables & smoke sit seamlessly behind the craft */
 }
 
 /* ==========================================================================
@@ -3663,6 +3698,14 @@ h1 {
   }
 }
 
+.launch-hud.launch-hud-departing {
+  animation: none !important;
+  opacity: 0 !important;
+  transform: translateY(-28px) scale(0.92) !important;
+  pointer-events: none !important;
+  transition: opacity 0.25s ease, transform 0.25s ease !important;
+}
+
 .launch-hud-ring {
   position: relative;
   display: grid;
@@ -3752,7 +3795,7 @@ h1 {
 /* Realistic 3D Curved Aerospace Rocket & Profile Capsule */
 .launch-rocket-container {
   position: relative;
-  z-index: 10;
+  z-index: 26;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -5456,6 +5499,45 @@ body.rumble-extreme,
   position: relative;
 }
 
+/* In-Tab Project & Service Details Overlay (Preserves Fullscreen Mode) */
+html.detail-open,
+html.detail-open body {
+  overflow: hidden !important;
+}
+
+.project-detail-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  background-color: var(--bg);
+  color: var(--text);
+  overflow-y: auto;
+  overflow-x: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px);
+  transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.project-detail-overlay.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+[data-theme="light"] .project-detail-overlay {
+  background:
+    radial-gradient(ellipse at 12% 14%, rgba(99, 102, 241, 0.14) 0%, transparent 48%),
+    radial-gradient(ellipse at 88% 18%, rgba(225, 29, 72, 0.1) 0%, transparent 44%),
+    linear-gradient(135deg, #f8fafc 0%, #eef2ff 50%, #f1f5f9 100%);
+}
+
+#pd-fullscreen-btn.is-fullscreen {
+  border-color: var(--aqua);
+  color: var(--aqua);
+  background: rgba(89, 234, 210, 0.16);
+}
+
 .project-stars-canvas {
   position: fixed;
   inset: 0;
@@ -5512,6 +5594,7 @@ body.rumble-extreme,
   border-radius: 8px;
   background: var(--bg-elevated);
   border: 1px solid var(--line);
+  cursor: pointer;
   transition: all 0.22s ease;
 }
 
