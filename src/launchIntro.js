@@ -415,7 +415,7 @@ export class LaunchIntroController {
   }
 
   playCometImpactBoom() {
-    if (this.isMuted) return;
+    if (this.isMuted || this.isFinished) return;
     this.initAudio();
     if (!this.audioCtx) return;
     if (this.audioCtx.state === "suspended") {
@@ -715,7 +715,7 @@ export class LaunchIntroController {
 
   // Web Audio Synthesizer
   initAudio() {
-    if (this.isMuted) return;
+    if (this.isMuted || this.isFinished) return;
     try {
       if (!this.audioCtx) {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -733,7 +733,7 @@ export class LaunchIntroController {
 
   // Liquid bubble pop audio effect
   playBubblePop(freq = 600, duration = 0.08) {
-    if (this.isMuted) return;
+    if (this.isMuted || this.isFinished) return;
     this.initAudio();
     if (!this.audioCtx) return;
     if (this.audioCtx.state === "suspended") {
@@ -768,7 +768,7 @@ export class LaunchIntroController {
   }
 
   playWarpChime() {
-    if (this.isMuted) return;
+    if (this.isMuted || this.isFinished) return;
     this.initAudio();
     if (!this.audioCtx) return;
     try {
@@ -782,7 +782,7 @@ export class LaunchIntroController {
   }
 
   playBeep(freq = 800, duration = 0.2, type = "sine") {
-    if (this.isMuted) return;
+    if (this.isMuted || this.isFinished) return;
     this.initAudio();
     if (!this.audioCtx) return;
     if (this.audioCtx.state === "suspended") {
@@ -820,7 +820,7 @@ export class LaunchIntroController {
   }
 
   playEngineRumble(duration = 1.0) {
-    if (this.isMuted) return;
+    if (this.isMuted || this.isFinished) return;
     this.initAudio();
     if (!this.audioCtx) return;
     if (this.audioCtx.state === "suspended") {
@@ -853,7 +853,7 @@ export class LaunchIntroController {
   }
 
   playIgnitionRoar(duration = 4.0) {
-    if (this.isMuted) return;
+    if (this.isMuted || this.isFinished) return;
     this.initAudio();
     if (!this.audioCtx) return;
     if (this.audioCtx.state === "suspended") {
@@ -1355,14 +1355,22 @@ export class LaunchIntroController {
     if (this.animFrameId) cancelAnimationFrame(this.animFrameId);
 
     const loop = () => {
+      if (this.isFinished) {
+        this.animFrameId = null;
+        return;
+      }
       this.updateAndRenderParticles();
-      this.animFrameId = requestAnimationFrame(loop);
+      if (!this.isFinished) {
+        this.animFrameId = requestAnimationFrame(loop);
+      } else {
+        this.animFrameId = null;
+      }
     };
     loop();
   }
 
   updateAndRenderParticles() {
-    if (!this.ctx || !this.canvas) return;
+    if (!this.ctx || !this.canvas || this.isFinished) return;
 
     // Advance unified banner-tow physics in the exact same frame before rendering canvas layers
     if (this.bannerTow?.active) {
@@ -1949,6 +1957,16 @@ export class LaunchIntroController {
       this.towRafId = null;
     }
     this.bannerTow = null;
+    this.bubbles = [];
+    this.particles = [];
+    this.tailStars = [];
+    this.comets = [];
+    this.cometBlasts = [];
+
+    // Silence any active launch audio context immediately once inside the portfolio
+    if (this.audioCtx && this.audioCtx.state === "running") {
+      this.audioCtx.suspend().catch(() => {});
+    }
 
     // Cleanly restore main, topbar, space curtain, rocket, and HUD transforms
     const mainEl = document.querySelector("main");
@@ -2004,6 +2022,16 @@ export class LaunchIntroController {
       this.towRafId = null;
     }
     this.bannerTow = null;
+    this.bubbles = [];
+    this.particles = [];
+    this.tailStars = [];
+    this.comets = [];
+    this.cometBlasts = [];
+
+    // Silence any active launch audio context immediately once inside the portfolio
+    if (this.audioCtx && this.audioCtx.state === "running") {
+      this.audioCtx.suspend().catch(() => {});
+    }
     this.setRumble(0);
     this.bubbles = [];
     this.particles = [];
@@ -2071,6 +2099,7 @@ export class LaunchIntroController {
     }
 
     this.setScrollLock(true);
+    this.initAudio();
     this.initStars();
     this.spawnTailStar();
     this.startParticleLoop();
