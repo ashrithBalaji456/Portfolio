@@ -393,7 +393,7 @@ function setupDropdown() {
   itemsScroller.innerHTML = projects
     .map((p, i) => {
       const shortTitle = p.title.split(" - ")[0];
-      const category = p.category || "Full-Stack Project";
+      const category = p.category || "Backend Project";
       const num = String(i + 1).padStart(2, "0");
       const isActive = i === currentProjectIndex;
       return `

@@ -2,7 +2,7 @@
 
 # ⚙️ Ashrith Balaji Gudla — Backend Engineer Portfolio
 
-### Java • Spring Boot • Microservices • Event-Driven Systems • AI-Enabled Backends
+### Java • Spring Boot • Microservices • Event-Driven Systems • Scalable REST APIs
 
 <a href="https://portfolio-coral-beta-d549q6au8t.vercel.app/">
   <img src="https://img.shields.io/badge/🚀_LIVE_PORTFOLIO-VISIT_NOW-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Portfolio" />
@@ -10,7 +10,7 @@
 
 <br/><br/>
 
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=22&pause=1000&center=true&vCenter=true&width=1100&lines=Java+%2B+Spring+Boot+Backend+Engineer;Microservices+%2B+Kafka+%2B+API+Gateway;PostgreSQL+%2B+MongoDB+%2B+Docker;Secure+REST+APIs+%2B+JWT+%2B+OAuth2;Backend+Systems.+AI+Integrations.+Real+Projects." alt="Typing SVG" />
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=22&pause=1000&center=true&vCenter=true&width=1100&lines=Java+%2B+Spring+Boot+Backend+Engineer;Microservices+%2B+Kafka+%2B+API+Gateway;PostgreSQL+%2B+MongoDB+%2B+Docker;Secure+REST+APIs+%2B+JWT+%2B+OAuth2;Backend+Systems.+Clean+Architecture.+Real+Projects." alt="Typing SVG" />
 
 <br/>
 
@@ -39,9 +39,9 @@ This repository contains my personal engineering portfolio: an interactive, anim
 
 The portfolio is structured around my actual technical direction:
 
-> **Java → Spring Boot → REST APIs → Security → Databases → Microservices → Kafka → Docker → AI Integrations**
+> **Java → Spring Boot → REST APIs → Security → Databases → Microservices → Kafka → Docker**
 
-It is not only a résumé page. It is a complete professional experience that presents my technical stack, backend projects, startup concept, experience, education, certifications, research, coding profiles, achievements, and direct contact channels.
+It is not only a résumé page. It is a complete professional experience that presents my technical stack, backend projects, startup concept, education, certifications, research, coding profiles, achievements, and direct contact channels.
 
 The portfolio itself uses a lightweight Vite-powered frontend with custom HTML, CSS, and JavaScript interactions, including canvas animation, scroll reveals, counters, project filtering, card tilt, magnetic interactions, a technology marquee, and responsive navigation.
 
@@ -163,7 +163,7 @@ flowchart TD
     G --> H[Backend Architecture Visualization]
 
     F -->|Evaluate Skills| I[Technical Stack]
-    I --> J[Java / Spring / Data / Cloud / AI]
+    I --> J[Java / Spring / Data / Cloud / Microservices]
 
     F -->|Inspect Work| K[Projects]
     K --> L[Filter Projects]
@@ -250,10 +250,10 @@ flowchart LR
     AUTH --> CORE[Spring Boot Services]
     CORE --> SQL[(PostgreSQL)]
     CORE --> STREAM[Kafka]
-    CORE --> AI[LLM / AI Integration]
+    CORE --> CACHE[Redis Cache]
 ```
 
-The portfolio emphasizes reliable backend foundations: modular APIs, service discovery, authentication, data stores, automation, event-driven communication, and AI-enabled services.
+The portfolio emphasizes reliable backend foundations: modular APIs, service discovery, authentication, data stores, automation, and event-driven communication.
 
 ---
 
@@ -267,11 +267,9 @@ The portfolio emphasizes reliable backend foundations: modular APIs, service dis
 | Microservices | Spring Cloud patterns, service discovery |
 | Messaging | Apache Kafka |
 | Relational Data | PostgreSQL, MySQL |
-| NoSQL | MongoDB |
+| NoSQL & Caching | MongoDB, Redis |
 | Containers | Docker |
-| AI Integration | Gemini API, LLM evaluation concepts |
-| Frontend Exposure | HTML, CSS, JavaScript, React |
-| Tools | Git, GitHub, Maven, Postman |
+| Tools | Git, GitHub, Maven, Postman, Swagger |
 
 ---
 
@@ -284,7 +282,6 @@ flowchart TD
     SKILLS --> DATA[Data]
     SKILLS --> SECURITY[Security]
     SKILLS --> DEVOPS[DevOps]
-    SKILLS --> AI[AI Integration]
 
     BACKEND --> JAVA[Java]
     BACKEND --> SPRING[Spring Boot]
@@ -295,8 +292,6 @@ flowchart TD
     SECURITY --> JWT[JWT]
     SECURITY --> OAUTH[OAuth2]
     DEVOPS --> DOCKER[Docker]
-    AI --> GEMINI[Gemini API]
-    AI --> LLM[LLM Evaluation]
 ```
 
 ---
@@ -382,7 +377,7 @@ flowchart TD
     TECH --> IMPACT[Outcome and Learning]
 ```
 
-The portfolio presents experience alongside backend engineering practice and AI evaluation exposure.
+The portfolio presents backend engineering practice, microservices systems, and academic research.
 
 ---
 
@@ -691,7 +686,6 @@ More importantly, the content demonstrates my focus on:
 - event-driven communication with Kafka
 - relational and NoSQL databases
 - Docker-based development
-- AI-enabled backend integrations
 - backend project architecture
 
 ---
@@ -772,7 +766,7 @@ Recommended continuous improvements:
 - [ ] Architecture diagrams per project
 - [ ] Technical blog section
 - [ ] Project search
-- [ ] Project filtering by Java / Microservices / AI / Full Stack
+- [ ] Project filtering by Java / Microservices / Backend / Docker
 - [ ] Dark/light theme switcher
 - [ ] Reduced-motion accessibility mode
 - [ ] PWA support
@@ -806,7 +800,7 @@ Recommended continuous improvements:
 
 **Java Backend Developer | Spring Boot | Microservices | REST APIs**
 
-Building scalable backend applications, event-driven services, secure APIs, data systems, and AI-enabled backend integrations.
+Building scalable backend applications, event-driven services, secure APIs, and data systems.
 
 </div>
 

@@ -311,8 +311,8 @@ export function createProjectDetailOverlay({ onThemeToggle, getIsFullscreen, onF
 
       if (specsGridEl) {
         const specs = item.systemSpecs || {
-          architecture: item.problemSolved?.solution || "Modular Component & Clean API Architecture",
-          persistence: item.problemSolved?.challenge || "Responsive Client & Reliable State Management",
+          architecture: item.problemSolved?.solution || "Modular Service & Clean API Architecture",
+          persistence: item.problemSolved?.challenge || "Reliable Persistence & Transaction Management",
           security: item.client ? `Tailored Client Delivery (${item.client})` : "Best-Practice Input & Route Security",
           features: item.problemSolved?.outcome || (item.highlights && item.highlights[0]) || "Production Ready",
         };

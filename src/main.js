@@ -14,22 +14,7 @@ const skillCategories = [
 ];
 
 
-const experiences = [
-  {
-    title: "LLM Post Training Intern",
-    company: "Ethara AI",
-    period: "Jan 2026 - Apr 2026",
-    location: "Remote",
-    highlights: [
-      "Worked on LLM post-training workflows including data annotation, evaluation, and response quality improvement",
-      "Evaluated and improved model outputs based on correctness, coherence, and alignment with human expectations",
-      "Contributed to AI data pipelines by curating high-quality training datasets for model fine-tuning",
-      "Followed structured quality guidelines and collaborated with Quality Leads for consistent model performance",
-      "Performed error analysis and feedback iteration to enhance LLM response accuracy and reliability",
-    ],
-    tech: ["LLM", "Data Annotation", "AI Training", "Model Evaluation", "NLP"],
-  },
-];
+const experiences = [];
 
 const education = [
   {
@@ -101,8 +86,8 @@ const profiles = [
 
 const achievements = [
   "Led a team of 3 members in developing a research-driven final-year project, resulting in a paper published by Advanced Research Society for Science and Sociology.",
-  "Engineered multiple backend applications with scalable Spring Boot services and industry-standard architecture patterns.",
-  "Selected for and completed a competitive paid internship at Ethara AI, contributing to LLM post-training and evaluation workflows.",
+  "Engineered multiple backend applications with scalable Spring Boot services, microservices architecture, and industry-standard security patterns.",
+  "Built and deployed production-minded REST APIs with PostgreSQL, Redis, Docker, and automated release pipelines.",
 ];
 
 const contactInfo = [
@@ -132,17 +117,16 @@ const contactInfo = [
   },
 ];
 
-const filters = ["All", "Backend", "Microservices", "Mobile", "AI", "Data", "Docker"];
+const filters = ["All", "Backend", "Microservices", "Mobile", "Data", "Docker"];
 const assistantPrompts = [
   "Tell me about the App Store",
   "Tell me about DSA Atlas",
   "Tell me about the railway tracker",
   "Tell me about LedgerFlow",
   "Tell me about the tour expense tracker",
-  "Tell me about the smart sleep timer",
+  "Tell me about PulseFit microservices",
   "What roles is Ashrith looking for?",
   "Tell me about the hospital project",
-  "Summarize the internship experience",
   "What is the startup idea?",
   "How can I contact Ashrith?",
 ];
@@ -744,6 +728,7 @@ function setupProjectAudio() {
 
 function renderExperience() {
   const list = document.querySelector("#experience-list");
+  if (!list) return;
   list.innerHTML = experiences
     .map(
       (exp, index) => `
@@ -1158,7 +1143,7 @@ function setupAssistant() {
     wrapper.className = `assistant-message assistant-${role}`;
 
     const title = document.createElement("strong");
-    title.textContent = role === "bot" ? "Portfolio AI" : "You";
+    title.textContent = role === "bot" ? "Portfolio Guide" : "You";
 
     const body = document.createElement("div");
     text
@@ -1180,7 +1165,7 @@ function setupAssistant() {
     typing.className = "assistant-message assistant-bot";
     typing.dataset.typing = "true";
     typing.innerHTML = `
-      <strong>Portfolio AI</strong>
+      <strong>Portfolio Guide</strong>
       <div class="assistant-typing" aria-label="Assistant is thinking">
         <span></span><span></span><span></span>
       </div>
@@ -1201,7 +1186,7 @@ function setupAssistant() {
 
   const keywords = (value) => value.toLowerCase();
   const assistantSummary =
-    "Ashrith is a backend-focused Java and Spring Boot developer with projects in microservices, AI-enabled APIs, data services, and system design.";
+    "Ashrith is a backend-focused Java and Spring Boot developer with projects in microservices, REST APIs, data services, and system design.";
 
   function buildAssistantReply(message) {
     const text = keywords(message);
@@ -1211,7 +1196,7 @@ function setupAssistant() {
     });
 
     if (/(hello|hi|hey|good morning|good evening)/.test(text)) {
-      return `Hi, I can help with Ashrith's projects, skills, internship, publication, startup idea, or contact details.\n${assistantSummary}`;
+      return `Hi, I can help with Ashrith's projects, skills, microservices, publication, startup idea, or contact details.\n${assistantSummary}`;
     }
 
     if (/(role|looking|hire|open to|job)/.test(text)) {
@@ -1223,11 +1208,11 @@ function setupAssistant() {
     }
 
     if (/(app store|appstore|marketplace|distribution|ashrith_store)/.test(text)) {
-      return "Ashrith Labs — Personal App Store (Ashrith_Store) is a full-stack software distribution platform live at https://app-store-frontend-sigma.vercel.app/.\nBackend: Java 21 & Spring Boot 3.4 modular monolith (10 modules, 13 Flyway PostgreSQL tables on Neon, JJWT + rotating refresh token family revocation, HMAC-SHA256 GitHub & Vercel/Render webhooks, SSRF-safe 5-hop download proxy, and SemVer rollback).\nFrontend: React 19, TypeScript, Tailwind CSS 4, and TanStack React Query.";
+      return "Ashrith Labs — Personal App Store (Ashrith_Store) is a backend software distribution engine.\nBackend: Java 21 & Spring Boot 3.4 modular monolith (10 modules, 13 Flyway PostgreSQL tables on Neon, JJWT + rotating refresh token family revocation, HMAC-SHA256 GitHub & deployment webhooks, SSRF-safe 5-hop download proxy, and SemVer rollback).";
     }
 
     if (/(dsa|atlas|visualizer|algorithm|java tracer|leetcode|aptitude|sql)/.test(text)) {
-      return "DSA Atlas — Interactive Algorithm Visualizer & Java Tracer (Nov 2026) is live at https://dsa-card-visualizer.vercel.app/.\nIt unifies 4,716 curated problems across 20 DSA categories, company prep banks, SQL Zero-to-Hero labs, and Aptitude dashboards, backed by interactive Flow/Recursion/Memory visualizers and a Dockerized JavaTracer sandbox API on Render.";
+      return "DSA Atlas — Java Execution Tracer & Algorithm Bank (Nov 2026) unifies 4,716 curated problems across 20 DSA categories, company prep banks, SQL labs, and Aptitude modules, backed by a Dockerized JavaTracer sandbox API on Render.";
     }
 
     if (projectMatch) {
@@ -1235,14 +1220,10 @@ function setupAssistant() {
     }
 
     if (/(project|portfolio|work)/.test(text)) {
-      return "Highlighted engineering projects include Ashrith Labs Personal App Store, DSA Atlas Algorithm Visualizer & Java Tracer, Indian Railway Live Tracker & RailAI Assistant, Smart Sleep Timer Android Engine, LedgerFlow Multi-Tenant Loan & Debt Management System, Tour Expense Tracker Platform, Nexus Subscription Center, Referral Hub Automated Job Outreach, Tasker AHT Productivity Tracking System, Hospital Management System, Service Manager, Fitness Tracker Microservices, Quiz Microservices, and MoodFlix recommendation backend.\nAsk me about a specific one like app store, dsa atlas, railway, sleep timer, ledgerflow, tour, expense tracker, nexus, referral hub, tasker, hospital, service manager, fitness, quiz, or startup.";
+      return "Highlighted backend projects include Ashrith Labs Personal App Store, DSA Atlas Java Tracer, Indian Railway Live Tracker, Smart Sleep Timer Android Engine, LedgerFlow Multi-Tenant Loan & Debt Management Backend, Tour Expense Tracker Backend, Nexus Subscription Center, Referral Hub Automated Job Outreach, Tasker AHT Productivity Tracking System, Hospital Management System, Service Manager, Fitness Tracker Microservices, and Quiz Microservices.\nAsk me about a specific one like app store, dsa atlas, railway, sleep timer, ledgerflow, tour, nexus, referral hub, tasker, hospital, service manager, fitness, quiz, or startup.";
     }
 
-    if (/(experience|intern|ethara|llm)/.test(text)) {
-      return "Ashrith worked as an LLM Post Training Intern at Ethara AI from Jan 2026 to Apr 2026.\nThe work included data annotation, model evaluation, response quality improvement, dataset curation, and error analysis for better model reliability.";
-    }
-
-    if (/(education|college|school|gpa|certification|certification|oracle|wipro|salesforce)/.test(text)) {
+    if (/(education|college|school|gpa|certification|oracle|wipro|salesforce)/.test(text)) {
       return "Education: B.Tech in CSE (AI and ML) at Institute of Aeronautical Engineering, completed May 2026, GPA 7.92/10.\nCertifications include Agentforce Specialist, AI Foundations Associate, and Java Full Stack.";
     }
 
@@ -1258,7 +1239,7 @@ function setupAssistant() {
       return "You can reach Ashrith at ashrithbalajigudla@gmail.com.\nLinkedIn: linkedin.com/in/ashrith-balaji-gudla-5768302a8\nGitHub: github.com/ashrithBalaji456\nPhone: +91 9110701428.";
     }
 
-    return `${assistantSummary}\nTry asking about the hospital project, internship, startup idea, publication, or contact details.`;
+    return `${assistantSummary}\nTry asking about the hospital project, microservices, startup idea, publication, or contact details.`;
   }
 
   assistantPrompts.forEach((prompt) => {
@@ -1275,7 +1256,7 @@ function setupAssistant() {
 
   renderMessage(
     "bot",
-    "Hi, I am Ashrith's portfolio assistant.\nAsk me about projects, backend skills, internship experience, the publication, the startup idea, or contact details."
+    "Hi, I am Ashrith's portfolio guide.\nAsk me about projects, backend skills, microservices, the publication, the startup idea, or contact details."
   );
 
   toggle.addEventListener("click", () => setOpen(!panel.classList.contains("is-open")));
@@ -1307,7 +1288,7 @@ function setupCanvas() {
     { label: "Spring Boot", x: 0.62, y: 0.34, color: "#9cf6a5", lightColor: "#059669" },
     { label: "Kafka", x: 0.82, y: 0.22, color: "#ff7897", lightColor: "#e11d48" },
     { label: "PostgreSQL", x: 0.72, y: 0.68, color: "#8ab4ff", lightColor: "#4f46e5" },
-    { label: "LLM Eval", x: 0.34, y: 0.68, color: "#ffd36b", lightColor: "#d97706" },
+    { label: "Redis Cache", x: 0.34, y: 0.68, color: "#ffd36b", lightColor: "#d97706" },
     { label: "API Client", x: 0.13, y: 0.63, color: "#ff7897", lightColor: "#e11d48" },
   ];
   const links = [
@@ -1326,7 +1307,7 @@ function setupCanvas() {
     "jwt.verify(request)",
     "kafka.publish(event)",
     "repository.findById()",
-    "model.evaluate(answer)",
+    "redis.cache.get(key)",
   ];
 
   let width = 0;
